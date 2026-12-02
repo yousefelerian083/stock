@@ -210,7 +210,7 @@ function save(){if(saving)return;if(editId&&!can('edit')){toast('التعديل 
  saving=true;setTimeout(()=>saving=false,400);
  const rec={cat:$('cat').value.trim(),ret:$('ret').value,loc:$('loc').value.trim(),sup:$('sup').value.trim(),barcode:bc,name:nm,prod:r.p||'',exp:r.e,months:r.m??'',qty:Math.max(1,Math.floor(+$('qt').value)||1),synced:false};
  if(editId){const it=items.find(i=>i.id===editId);if(it)Object.assign(it,rec);else items.push({id:uid(),ts:new Date().toISOString(),...rec})}else items.push({id:uid(),ts:new Date().toISOString(),...rec});
- persist();clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
+ persist();clearEdit();$('nm').value=nm;lookup();sync();const lf=left(r.e);toast('اتحفظ ✔'+(!editId&&lf.c!=='grn'?' ⚠ انتبه: صلاحية قصيرة عند الاستلام ('+lf.txt+')':''))}
 function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function persist(){iv++;fillCats();
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id)&&!DIS.includes(i.id+'|'+i.exp))notifs.push({id:'n'+i.id,itemId:i.id,read:false,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
