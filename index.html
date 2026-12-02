@@ -36,10 +36,9 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div id="home">
 <button class="hero" onclick="openExp()">Expire</button>
 <div id="sum" class="card"></div>
-<div class="grid"><button class="s" onclick="show('all')">كل الأصناف</button><button class="s" onclick="sync(true)">مزامنة الشيت</button><button class="s" onclick="shareSoon()">مشاركة القريب انتهاؤه</button><button class="s" onclick="show('fefo')">ترتيب السحب (الأقرب أولاً)</button><button class="s" onclick="show('log')">سجل الحركة والتقارير</button><button class="s" onclick="show('set')">إعدادات ونسخ احتياطي</button></div>
+<div class="grid"><button class="s" style="grid-column:1/-1" onclick="show('all')">كل الأصناف</button><button class="s" onclick="shareSoon()">مشاركة القريب انتهاؤه</button><button class="s" onclick="show('fefo')">ترتيب السحب (الأقرب أولاً)</button><button class="s" onclick="show('log')">سجل الحركة والتقارير</button><button class="s" onclick="show('set')">إعدادات ونسخ احتياطي</button></div>
 <button class="s hide" id="inst" onclick="installApp()" style="background:#1565c0">تثبيت التطبيق على الموبايل</button>
 <div id="urg"></div>
-<button class="s" onclick="setUrl()">رابط الشيت</button>
 </div>
 <div id="exp" class="hide">
 <button class="s" onclick="show('home')">رجوع</button>
@@ -68,6 +67,8 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <a href="tel:01025691602" style="display:inline-block;margin-top:6px;padding:12px 22px;border-radius:24px;background:var(--pri2);color:#fff;text-decoration:none;font-weight:bold">Call 01025691602</a></div></div>
 <div id="set" class="hide"><button class="s" onclick="show('home')">رجوع</button>
 <div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
+<button class="s" onclick="sync(true)">مزامنة الآن</button>
+<button class="s" onclick="setUrl()">ربط Google Sheet (للمدير فقط)</button>
 <button class="s" onclick="exportXlsx()">تصدير الأصناف (Excel)</button>
 <button class="s" onclick="exportCsv()">تصدير الأصناف (CSV)</button>
 <button class="s" onclick="backup()">حفظ نسخة احتياطية (ملف)</button>
@@ -222,7 +223,7 @@ async function restore(inp){const f=inp.files[0];inp.value='';if(!f)return;try{c
  const ids=new Set(items.map(i=>i.id));d.items.forEach(i=>{if(i&&i.id&&i.exp&&!ids.has(i.id))items.push({...i,id:String(i.id),barcode:String(i.barcode??''),synced:false})});
  (d.log||[]).forEach(x=>{if(x&&x.ts&&!LOG.some(y=>y.ts===x.ts&&y.barcode===x.barcode))LOG.push(x)});store('stock_log',LOG);(d.notifs||[]).forEach(n=>{if(n&&n.id&&!notifs.some(x=>x.id===n.id))notifs.push(n)});persist();sync();toast('اتسترجع ✔')}catch(e){toast('الملف مش صالح')}}
 let syncing=false,again=false;
-async function sync(manual){const u=window.STOCK_URL||localStorage.getItem(U);if(!u){$('st').textContent=manual?'اربط الرابط':'';return}
+async function sync(manual){const u=window.STOCK_URL||localStorage.getItem(U);if(!u){$('st').textContent='';if(manual)toast('الربط مع الشيت لسه متفعّلش');return}
  if(!navigator.onLine){$('st').textContent='أوفلاين';return}
  if(syncing){again=true;return}syncing=true;
  try{const p=items.filter(i=>!i.synced),d=dels.slice();
