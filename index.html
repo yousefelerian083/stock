@@ -73,6 +73,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
 <button class="s" onclick="sync(true)">مزامنة الآن</button>
 <button class="s" id="urlb" onclick="setUrl()">ربط Google Sheet (للمدير فقط)</button><button class="s hide" id="sob" onclick="signOut()">تسجيل خروج</button>
+<button class="s" onclick="shareSummary()">مشاركة ملخص الصلاحيات (واتساب)</button>
 <button class="s" onclick="exportXlsx()">تصدير الأصناف (Excel)</button>
 <input id="imf" type="file" accept=".xlsx,.csv,text/csv" class="hide" onchange="importFile(this)">
 <button class="s" onclick="$('imf').click()">استيراد من Excel أو CSV</button>
@@ -266,6 +267,8 @@ function xlsxSheet(list){
   rows+='<row r="'+r+'">'+c+'</row>'}
  const cf=[['🔴',0],['🟡',1],['🟢',2]].map(([e,d])=>'<cfRule type="beginsWith" dxfId="'+d+'" priority="'+(d+1)+'" operator="beginsWith" text="'+e+'"><formula>LEFT(G2,LEN("'+e+'"))="'+e+'"</formula></cfRule>').join('');
  return{xml:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+W.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+rows+'</sheetData><autoFilter ref="A1:Q'+last+'"/><conditionalFormatting sqref="G2:J'+last+'">'+cf+'</conditionalFormatting><dataValidations count="1"><dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="B2:B'+last+'"><formula1>"مرتجع,مش مرتجع"</formula1></dataValidation></dataValidations></worksheet>',last}}
+function summaryText(){const L=String.fromCharCode(10);const t=today();const red=[],yel=[];items.forEach(i=>{const c=left(i.exp).c;if(c==='red')red.push(i);else if(c==='yel')yel.push(i)});const f=a=>a.sort((x,y)=>x.exp<y.exp?-1:1).map(i=>'- '+i.name+' | '+i.qty+' | '+i.exp+' | '+left(i.exp).txt).join(L);let o='ملخص Stock - '+t+L;o+=L+'🔴 منتهي أو قريب جدا ('+red.length+')'+L+(red.length?f(red):'لا يوجد');o+=L+L+'🟡 قريب الانتهاء ('+yel.length+')'+L+(yel.length?f(yel):'لا يوجد');return o}
+async function shareSummary(){const x=summaryText();try{if(navigator.share){await navigator.share({text:x});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(x);toast('تم نسخ الملخص')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(x))}}
 function exportXlsx(){
  const byTab=new Map();catList().forEach(c=>byTab.set(sheetName(c),[]));
  items.slice().sort((x,y)=>pkey(x)<pkey(y)?-1:pkey(x)>pkey(y)?1:x.exp<y.exp?-1:1).forEach(i=>{const n=sheetName(i.cat);if(!byTab.has(n))byTab.set(n,[]);byTab.get(n).push(i)});
