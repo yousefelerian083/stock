@@ -50,7 +50,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div id="old"></div>
 <h3 id="ft">إضافة دفعة</h3>
 <label>اسم الصنف</label><input id="nm">
-<label>القسم</label><input id="cat" list="cats" placeholder="مثال: مشروبات"><datalist id="cats"><option>منظفات</option><option>استراتيجي</option><option>مجمدات</option><option>أجبان</option><option>مشروبات</option></datalist>
+<label>القسم</label><input id="cat" list="cats" placeholder="مثال: مشروبات"><datalist id="cats"></datalist><div id="cq" style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"></div>
 <label>تاريخ الإنتاج</label><input id="pd" type="date">
 <label>تاريخ الانتهاء</label><input id="ed" type="date">
 <label>مدة الصلاحية بالشهور</label><input id="mo" type="number" inputmode="numeric">
@@ -78,7 +78,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div class="card" style="font-size:14px">الأقرب انتهاءً يتباع الأول (FEFO). رتب حسب:</div>
 <div id="chips2"><button class="m s" onclick="fg='none';renderF()">بدون</button><button class="m s" onclick="fg='cat';renderF()">القسم</button><button class="m s" onclick="fg='loc';renderF()">المكان</button></div><div id="fl"></div></div>
 <div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><div id="ll"></div></div>
-<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
+<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
 <div id="toast" class="hide"></div><script>
@@ -88,6 +88,11 @@ function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('stock_cfg'))||{}}catch(e){}
 let AM=Math.min(12,Math.max(1,+CFG.am||3));
 let LOG=load('stock_log',[]),fg='none';
+const DEFC=['منظفات','استراتيجي','مجمدات','أجبان','مشروبات','خضار','لحوم','فراخ','مقرمشات'];
+function catList(){const m=new Set(DEFC);items.forEach(i=>{const c=(i.cat||'').trim();if(c)m.add(c)});return[...m]}
+function fillCats(){const l=catList();$('cats').innerHTML=l.map(c=>'<option>'+esc(c)+'</option>').join('');
+ $('cq').innerHTML=l.map(c=>'<button type="button" class="m s" style="margin:0;padding:6px 12px;font-size:14px" onclick="$(\'cat\').value=this.textContent">'+esc(c)+'</button>').join('');
+ const cur=$('cf').value;$('cf').innerHTML='<option value="">كل الأقسام</option>'+l.map(c=>'<option>'+esc(c)+'</option>').join('')+'<option value="__none">بدون قسم</option>';$('cf').value=cur}
 let iv=0;let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
 const $=i=>document.getElementById(i);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2500)}
@@ -126,7 +131,7 @@ let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(
 async function installApp(){if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('inst').classList.add('hide')}
 function setF(f){filt=f;render()}
 function render(){const q=($('q').value||'').trim().toLowerCase();
- const a=items.filter(i=>(!q||(i.name||'').toLowerCase().includes(q)||String(i.barcode).includes(q))&&(filt==='all'||left(i.exp).c===filt)).sort((x,y)=>x.exp<y.exp?-1:1);
+ const a=items.filter(i=>(!q||(i.name||'').toLowerCase().includes(q)||String(i.barcode).includes(q))&&(filt==='all'||left(i.exp).c===filt)&&(!$('cf').value||($('cf').value==='__none'?!i.cat:i.cat===$('cf').value))).sort((x,y)=>x.exp<y.exp?-1:1);
  $('items').innerHTML=a.slice(0,150).map(i=>card(i)).join('')+(a.length>150?'<div class="card">فيه '+a.length+' صنف. اكتب في البحث عشان تضيّق النتائج.</div>':'')||'<div class="card">مفيش أصناف</div>'}
 let rt;function rdb(){clearTimeout(rt);rt=setTimeout(render,120)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -167,7 +172,7 @@ function save(){if(saving)return;const r=upd();if(!r.e){toast('اكتب اتني
  if(editId){const it=items.find(i=>i.id===editId);if(it)Object.assign(it,rec);else items.push({id:uid(),ts:new Date().toISOString(),...rec})}else items.push({id:uid(),ts:new Date().toISOString(),...rec});
  persist();clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
 function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
-function persist(){iv++;
+function persist(){iv++;fillCats();
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id))notifs.push({id:'n'+i.id,itemId:i.id,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
  store(K,items);store(N,notifs);store(D,dels);
