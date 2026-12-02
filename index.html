@@ -19,9 +19,11 @@ video{width:100%;border-radius:12px;background:#000}.hide{display:none}#st{font-
 <header><img src="icon.svg"><h1>Stock</h1><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button></header><main>
 <div id="home">
 <button onclick="openExp()">Expire</button>
+<div id="sum" class="card"></div>
 <button class="s" onclick="show('all')">كل الأصناف</button>
 <button class="s" onclick="sync(true)">مزامنة مع الشيت</button>
 <button class="s" onclick="setUrl()">رابط الشيت</button>
+<button class="s" onclick="exportCsv()">تصدير الأصناف (CSV)</button>
 </div>
 <div id="exp" class="hide">
 <button class="s" onclick="show('home')">رجوع</button>
@@ -42,11 +44,13 @@ video{width:100%;border-radius:12px;background:#000}.hide{display:none}#st{font-
 <button class="s hide" id="cx" onclick="clearEdit()">إلغاء التعديل</button>
 <div style="font-size:13px;color:#555">اكتب اتنين من التلاتة: إنتاج / انتهاء / مدة</div>
 </div>
-<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="render()"><div id="items"></div></div>
+<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="render()"><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="toast" class="hide"></div><script>
-const K='stock_items',U='stock_url',N='stock_notifs',D='stock_dels';
-let items=JSON.parse(localStorage.getItem(K)||'[]'),notifs=JSON.parse(localStorage.getItem(N)||'[]'),dels=JSON.parse(localStorage.getItem(D)||'[]'),editId=null;
+const K='stock_items',U='stock_url',N='stock_notifs',D='stock_dels',BK='stock_backup';
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(e){try{localStorage.setItem(k+'_corrupt',localStorage.getItem(k))}catch(_){}return d}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('المساحة ممتلئة');return false}}
+let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
 const $=i=>document.getElementById(i);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2500)}
 const iso=d=>d.toISOString().slice(0,10);
@@ -55,59 +59,84 @@ function addM(s,m){const d=new Date(s+'T00:00:00Z');const day=d.getUTCDate();d.s
 function addD(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)}
 function diffM(a,b){const x=new Date(a+'T00:00:00Z'),y=new Date(b+'T00:00:00Z');let m=(y.getUTCFullYear()-x.getUTCFullYear())*12+y.getUTCMonth()-x.getUTCMonth();if(y.getUTCDate()<x.getUTCDate())m--;return m}
 function days(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5)}
-function resolve(p,e,m){m=m===''||m==null?null:+m;
+function validD(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00Z'))}
+function resolve(p,e,m){m=m===''||m==null?null:+m;if(m!=null&&(!isFinite(m)||m<0||m>600))m=null;
+ if(p&&!validD(p))p='';if(e&&!validD(e))e='';
  if(!e&&p&&m!=null)e=addM(p,m);if(!p&&e&&m!=null)p=addM(e,-m);if(m==null&&p&&e)m=diffM(p,e);return{p,e,m}}
 function left(e){const t=today();
  if(e<t){const m=diffM(e,t);return{txt:'منتهي من '+m+' شهر و '+days(addM(e,m),t)+' يوم',c:'red'}}
  const m=diffM(t,e),d=days(addM(t,m),e);
  return{txt:'باقي '+m+' شهر و '+d+' يوم',c:days(t,e)<=3?'red':e<=addM(t,3)?'yel':'grn'}}
 const soon=i=>i.exp<=addM(today(),3);
-function show(w){['home','exp','list','notif'].forEach(i=>$(i).classList.add('hide'));$(w==='all'?'list':w).classList.remove('hide');stop();if(w==='all')render();if(w==='notif')renderN()}
+const views=['home','exp','list','notif'];
+function show(w,fromPop){views.forEach(i=>$(i).classList.add('hide'));const v=w==='all'?'list':w;$(v).classList.remove('hide');stop();
+ if(w==='all')render();if(w==='notif')renderN();if(w==='home')summary();
+ if(!fromPop&&history.state?.v!==w)history.pushState({v:w},'');window.scrollTo(0,0)}
+window.addEventListener('popstate',e=>{show(e.state?.v||'home',true)});
+history.replaceState({v:'home'},'');
+function summary(){const t=today(),a=items.filter(i=>i.exp<t).length,b=items.filter(i=>i.exp>=t&&soon(i)).length;
+ $('sum').innerHTML=`أصناف مسجلة: <b>${items.length}</b><br><span style="color:#d32f2f">منتهي: <b>${a}</b></span> • <span style="color:#b27c00">قريب: <b>${b}</b></span>`}
 function openExp(){clearEdit();['bc','nm'].forEach(i=>$(i).value='');lookup();show('exp')}
-function card(i,btns){const l=left(i.exp);return`<div class="card ${l.c}"><b>${esc(i.name||i.barcode)}</b> • عدد ${i.qty}<br>${esc(i.barcode)}<br>ينتهي ${i.exp}<br><span class="t ${l.c}">${l.txt}</span>${i.synced?'':' ⏳'}${btns||''}</div>`}
-function render(){const q=($('q').value||'').trim().toLowerCase();const a=items.filter(i=>!q||(i.name||'').toLowerCase().includes(q)||i.barcode.includes(q)).sort((x,y)=>x.exp<y.exp?-1:1);$('items').innerHTML=a.map(i=>card(i)).join('')||'<div class="card">مفيش أصناف</div>'}
-function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function card(i,btns){const l=left(i.exp);return`<div class="card ${l.c}"><b>${esc(i.name||i.barcode)}</b> • عدد ${esc(i.qty)}<br>${esc(i.barcode)}<br>ينتهي ${esc(i.exp)}<br><span class="t ${l.c}">${l.txt}</span>${i.synced?'':' ⏳'}${btns||''}</div>`}
+function setF(f){filt=f;render()}
+function render(){const q=($('q').value||'').trim().toLowerCase();
+ const a=items.filter(i=>(!q||(i.name||'').toLowerCase().includes(q)||String(i.barcode).includes(q))&&(filt==='all'||left(i.exp).c===filt)).sort((x,y)=>x.exp<y.exp?-1:1);
+ $('items').innerHTML=a.map(i=>card(i)).join('')||'<div class="card">مفيش أصناف</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lookup(){const bc=$('bc').value.trim(),o=bc?items.filter(i=>i.barcode===bc).sort((x,y)=>x.exp<y.exp?-1:1):[];
  if(o.length&&!$('nm').value)$('nm').value=o[0].name||'';
- $('old').innerHTML=o.length?'<h3>البيانات القديمة لهذا الكود</h3>'+o.map(i=>card(i,`<br><button class="m" onclick="edit('${i.id}')">تعديل</button><button class="m r" onclick="delItem('${i.id}')">مسح القديم</button>`)).join(''):''}
-function edit(id){const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd()}
+ $('old').innerHTML=o.length?'<h3>البيانات القديمة لهذا الكود</h3>'+o.map(i=>card(i,`<br><button class="m" onclick="edit('${esc(i.id)}')">تعديل</button><button class="m r" onclick="delItem('${esc(i.id)}')">مسح القديم</button>`)).join(''):''}
+function edit(id){const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
 function clearEdit(){editId=null;['pd','ed','mo'].forEach(i=>$(i).value='');$('qt').value=1;$('calc').textContent='';$('ft').textContent='إضافة دفعة';$('sv').textContent='حفظ (إضافة فوق القديم)';$('cx').classList.add('hide')}
-function delItem(id){if(!confirm('تمسح الدفعة القديمة؟'))return;items=items.filter(i=>i.id!==id);dels.push(id);persist();lookup();sync()}
+function delItem(id){if(!confirm('تمسح الدفعة القديمة؟'))return;items=items.filter(i=>i.id!==id);dels.push(id);persist();if(editId===id)clearEdit();lookup();sync();toast('اتمسحت')}
 function upd(){const r=resolve($('pd').value,$('ed').value,$('mo').value);$('calc').textContent=r.e?left(r.e).txt+' (ينتهي '+r.e+')':'';return r}
 ['pd','ed','mo'].forEach(i=>$(i).addEventListener('input',upd));
-function save(){const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
+let saving=false;
+function save(){if(saving)return;const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
  if(r.p&&r.e<r.p){toast('تاريخ الانتهاء قبل الإنتاج');return}
  const bc=$('bc').value.trim();let nm=$('nm').value.trim();
  if(!bc&&!nm){toast('اكتب الباركود أو الاسم');return}
  if(bc&&!nm){const o=items.find(i=>i.barcode===bc&&i.name);if(o)nm=o.name;else{toast('صنف جديد: اكتب اسم الصنف');$('nm').focus();return}}
+ saving=true;setTimeout(()=>saving=false,400);
  const rec={barcode:bc,name:nm,prod:r.p||'',exp:r.e,months:r.m??'',qty:Math.max(1,Math.floor(+$('qt').value)||1),synced:false};
- if(editId){Object.assign(items.find(i=>i.id===editId),rec)}else items.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),...rec});
- persist();const keep=bc;clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
+ if(editId){const it=items.find(i=>i.id===editId);if(it)Object.assign(it,rec);else items.push({id:uid(),ts:new Date().toISOString(),...rec})}else items.push({id:uid(),ts:new Date().toISOString(),...rec});
+ persist();clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
+function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function persist(){
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id))notifs.push({id:'n'+i.id,itemId:i.id,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
- // keep notif data fresh for live items; never delete automatically
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
- localStorage.setItem(K,JSON.stringify(items));localStorage.setItem(N,JSON.stringify(notifs));localStorage.setItem(D,JSON.stringify(dels));
- $('badge').textContent=notifs.length;$('badge').classList.toggle('hide',!notifs.length)}
-function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"><b>${esc(n.name)}</b> • عدد ${n.qty}<br>${esc(n.barcode)}<br>ينتهي ${n.exp}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${n.id}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
+ store(K,items);store(N,notifs);store(D,dels);
+ $('badge').textContent=notifs.length;$('badge').classList.toggle('hide',!notifs.length);if(!$('home').classList.contains('hide'))summary()}
+function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"><b>${esc(n.name)}</b> • عدد ${esc(n.qty)}<br>${esc(n.barcode)}<br>ينتهي ${esc(n.exp)}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${esc(n.id)}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
 function delN(id){notifs=notifs.filter(n=>n.id!==id);persist();renderN()}
 let stream,timer;
-async function scan(){if(!('BarcodeDetector'in window)){alert('القراءة بالكاميرا مش مدعومة هنا، استخدم صورة الباركود أو اكتب الرقم');return}
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){alert('اسمح للكاميرا أو استخدم صورة الباركود');return}
- const v=$('v');v.srcObject=stream;v.classList.remove('hide');await v.play();const d=new BarcodeDetector();
- timer=setInterval(async()=>{try{const r=await d.detect(v);if(r.length){$('bc').value=r[0].rawValue;stop();lookup()}}catch(e){}},400)}
-function stop(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('v').classList.add('hide')}
+async function scan(){if(!('BarcodeDetector'in window)){toast('الكاميرا مش مدعومة هنا، استخدم صورة الباركود أو اكتب الرقم');return}
+ stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){toast('اسمح للكاميرا أو استخدم صورة الباركود');return}
+ const v=$('v');v.srcObject=stream;v.classList.remove('hide');try{await v.play()}catch(e){}let d;try{d=new BarcodeDetector()}catch(e){stop();return}
+ let busy=false;timer=setInterval(async()=>{if(busy)return;busy=true;try{const r=await d.detect(v);if(r.length){$('bc').value=r[0].rawValue;stop();lookup();navigator.vibrate&&navigator.vibrate(120);toast('اتقرا: '+r[0].rawValue)}}catch(e){}busy=false},350)}
+function stop(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('v').classList.add('hide')}
 async function fromPhoto(inp){const f=inp.files[0];inp.value='';if(!f)return;
- if(!('BarcodeDetector'in window)){alert('القراءة مش مدعومة هنا، اكتب الرقم');return}
- try{const r=await new BarcodeDetector().detect(await createImageBitmap(f));if(r.length){$('bc').value=r[0].rawValue;lookup()}else alert('ماقدرتش أقرأ الباركود، صور تاني أو اكتب الرقم')}catch(e){alert('ماقدرتش أقرأ الصورة، اكتب الرقم')}}
+ if(!('BarcodeDetector'in window)){toast('القراءة مش مدعومة هنا، اكتب الرقم');return}
+ try{const r=await new BarcodeDetector().detect(await createImageBitmap(f));if(r.length){$('bc').value=r[0].rawValue;lookup();toast('اتقرا: '+r[0].rawValue)}else toast('ماقدرتش أقرأ الباركود، صور تاني أو اكتب الرقم')}catch(e){toast('ماقدرتش أقرأ الصورة، اكتب الرقم')}}
 function setUrl(){const u=prompt('الصق رابط الشيت (Web app URL)',localStorage.getItem(U)||'');if(u!==null){localStorage.setItem(U,u.trim());sync(true)}}
+function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['barcode','name','production','expiry','months','qty']].concat(items.map(i=>[i.barcode,i.name,i.prod,i.exp,i.months,i.qty]));
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='stock-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+let syncing=false,again=false;
 async function sync(manual){const u=window.STOCK_URL||localStorage.getItem(U);if(!u){$('st').textContent=manual?'اربط الرابط':'';return}
  if(!navigator.onLine){$('st').textContent='أوفلاين';return}
+ if(syncing){again=true;return}syncing=true;
  try{const p=items.filter(i=>!i.synced),d=dels.slice();
-  if(p.length||d.length){await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({items:p,del:d})});p.forEach(i=>i.synced=true);dels=dels.filter(x=>!d.includes(x))}
-  const r=await (await fetch(u)).json();const pend=items.filter(i=>!i.synced);
-  items=r.filter(x=>x.exp&&!dels.includes(x.id)&&!pend.some(p=>p.id===x.id)).map(x=>({...x,barcode:String(x.barcode||''),synced:true})).concat(pend);
-  persist();$('st').textContent='✔'}catch(e){$('st').textContent='فشلت المزامنة'}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());persist();sync();
+  if(p.length||d.length){const r0=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({items:p.map(({synced,...x})=>x),del:d})});if(!r0.ok)throw 0;p.forEach(i=>i.synced=true);dels=dels.filter(x=>!d.includes(x));persist()}
+  const r=await (await fetch(u,{cache:'no-store'})).json();if(!Array.isArray(r))throw 0;
+  store(BK,items);
+  const pend=items.filter(i=>!i.synced),pd=new Set(dels);
+  items=r.filter(x=>x&&x.exp&&x.id&&!pd.has(x.id)&&!pend.some(p=>p.id===x.id)).map(x=>({...x,id:String(x.id),barcode:String(x.barcode??''),qty:+x.qty||1,synced:true})).concat(pend);
+  persist();if(!$('list').classList.contains('hide'))render();if(!$('exp').classList.contains('hide'))lookup();$('st').textContent='✔'
+ }catch(e){$('st').textContent='فشلت المزامنة'}
+ syncing=false;if(again){again=false;sync()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+persist();summary();sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
