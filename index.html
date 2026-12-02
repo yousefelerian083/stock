@@ -29,9 +29,10 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 #st{font-size:13px}h3{margin:14px 0 0}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:24px;font-size:16px;z-index:9;max-width:85%;text-align:center;box-shadow:var(--sh)}
 #chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}#chips button{margin:0}
+#sg .sgi{background:var(--card);border-radius:12px;padding:11px 13px;margin:-4px 0 6px;box-shadow:var(--sh);cursor:pointer;display:flex;justify-content:space-between;gap:8px}#sg .sgi small{color:var(--mut);direction:ltr}
 .urg{font-size:15px;color:var(--mut);margin:14px 4px 0}
 </style></head><body>
-<header><img src="icon.svg"><h1>Stock</h1><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button></header><main>
+<header><img src="icon.svg" alt="Yousef" onclick="show('abt')" style="cursor:pointer"><h1 onclick="show('home')" style="cursor:pointer">Stock</h1><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button></header><main>
 <div id="home">
 <button class="hero" onclick="openExp()">Expire</button>
 <div id="sum" class="card"></div>
@@ -45,7 +46,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <video id="v" class="hide" playsinline muted></video>
 <button onclick="scan()">سكان الباركود</button>
 <input id="file" type="file" accept="image/*" capture="environment" class="hide" onchange="fromPhoto(this)">
-<label>أو اكتب رقم الباركود</label><input id="bc" inputmode="numeric" oninput="lookup()">
+<label>أو اكتب رقم الباركود أو اسم الصنف (بحث فوري)</label><input id="bc" autocomplete="off" placeholder="باركود أو اسم..." oninput="lookup()"><div id="sg"></div>
 <div id="old"></div>
 <h3 id="ft">إضافة دفعة</h3>
 <label>اسم الصنف</label><input id="nm">
@@ -61,8 +62,13 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <button class="s hide" id="cx" onclick="clearEdit()">إلغاء التعديل</button>
 <div style="font-size:13px;color:#555">اكتب اتنين من التلاتة: إنتاج / انتهاء / مدة</div>
 </div>
+<div id="abt" class="hide"><button class="s" onclick="show('home')">رجوع</button>
+<div class="card" dir="ltr" style="text-align:center;font-family:system-ui,sans-serif"><img src="icon.svg" alt="Yousef Al-Erian" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--pri2)"><h2 style="margin:10px 0 0">Yousef Al-Erian</h2><div style="color:var(--mut)">يوسف العريان</div><div style="font-weight:bold;margin:6px 0 12px">Founder of Stock</div>
+<p style="text-align:left;line-height:1.7">Yousef Al-Erian is a 19-year-old engineering student in his second year, studying in the Communications department. He is the founder of Stock, an app built for day-to-day supermarket work.</p>
+<a href="tel:01025691602" style="display:inline-block;margin-top:6px;padding:12px 22px;border-radius:24px;background:var(--pri2);color:#fff;text-decoration:none;font-weight:bold">Call 01025691602</a></div></div>
 <div id="set" class="hide"><button class="s" onclick="show('home')">رجوع</button>
 <div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
+<button class="s" onclick="exportXlsx()">تصدير الأصناف (Excel)</button>
 <button class="s" onclick="exportCsv()">تصدير الأصناف (CSV)</button>
 <button class="s" onclick="backup()">حفظ نسخة احتياطية (ملف)</button>
 <input id="rf" type="file" accept=".json,application/json" class="hide" onchange="restore(this)">
@@ -72,7 +78,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div class="card" style="font-size:14px">الأقرب انتهاءً يتباع الأول (FEFO). رتب حسب:</div>
 <div id="chips2"><button class="m s" onclick="fg='none';renderF()">بدون</button><button class="m s" onclick="fg='cat';renderF()">القسم</button><button class="m s" onclick="fg='loc';renderF()">المكان</button></div><div id="fl"></div></div>
 <div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><div id="ll"></div></div>
-<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="render()"><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
+<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
 <div id="toast" class="hide"></div><script>
@@ -82,7 +88,7 @@ function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('stock_cfg'))||{}}catch(e){}
 let AM=Math.min(12,Math.max(1,+CFG.am||3));
 let LOG=load('stock_log',[]),fg='none';
-let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
+let iv=0;let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
 const $=i=>document.getElementById(i);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2500)}
 const iso=d=>d.toISOString().slice(0,10);
@@ -101,7 +107,7 @@ function left(e){const t=today();
  return{txt:'باقي '+m+' شهر و '+d+' يوم',c:days(t,e)<=3?'red':e<=addM(t,AM)?'yel':'grn'}}
 const soon=i=>i.exp<=addM(today(),AM);
 function setAM(){const v=Math.min(12,Math.max(1,Math.floor(+$('am').value)||3));AM=v;$('am').value=v;CFG.am=v;try{localStorage.setItem('stock_cfg',JSON.stringify(CFG))}catch(e){}persist();toast('اتحفظ')}
-const views=['home','exp','list','notif','set','fefo','log'];
+const views=['abt','home','exp','list','notif','set','fefo','log'];
 function show(w,fromPop){views.forEach(i=>$(i).classList.add('hide'));const v=w==='all'?'list':w;$(v).classList.remove('hide');stop();
  if(w==='all')render();if(w==='notif')renderN();if(w==='home'){summary();urgent()}if(w==='fefo')renderF();if(w==='log')renderLog();if(w==='set'){$('am').value=AM;$('about').textContent='عدد الأصناف: '+items.length+' • الإشعارات: '+notifs.length}
  if(!fromPop&&history.state?.v!==w)history.pushState({v:w},'');window.scrollTo(0,0)}
@@ -121,9 +127,15 @@ async function installApp(){if(!dip)return;dip.prompt();try{await dip.userChoice
 function setF(f){filt=f;render()}
 function render(){const q=($('q').value||'').trim().toLowerCase();
  const a=items.filter(i=>(!q||(i.name||'').toLowerCase().includes(q)||String(i.barcode).includes(q))&&(filt==='all'||left(i.exp).c===filt)).sort((x,y)=>x.exp<y.exp?-1:1);
- $('items').innerHTML=a.map(i=>card(i)).join('')||'<div class="card">مفيش أصناف</div>'}
+ $('items').innerHTML=a.slice(0,150).map(i=>card(i)).join('')+(a.length>150?'<div class="card">فيه '+a.length+' صنف. اكتب في البحث عشان تضيّق النتائج.</div>':'')||'<div class="card">مفيش أصناف</div>'}
+let rt;function rdb(){clearTimeout(rt);rt=setTimeout(render,120)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function lookup(){const bc=$('bc').value.trim(),o=bc?items.filter(i=>i.barcode===bc).sort((x,y)=>x.exp<y.exp?-1:1):[];
+let IDX=null;
+function idx(){if(IDX&&IDX.n===items.length&&IDX.v===iv)return IDX;const by=new Map(),prod=new Map();for(const i of items){const b=String(i.barcode||'');if(!by.has(b))by.set(b,[]);by.get(b).push(i);const k=b||('n:'+i.name);if(!prod.has(k))prod.set(k,{bc:b,name:i.name||'',key:(i.name||'').toLowerCase()})}IDX={n:items.length,v:iv,by,prod:[...prod.values()]};return IDX}
+function suggest(q){q=q.trim().toLowerCase();if(!q)return[];const out=[];for(const p of idx().prod){if(p.bc.startsWith(q)||p.key.includes(q)||p.bc.includes(q)){out.push(p);if(out.length>=8)break}}return out}
+function pick(b,n){$('bc').value=b;if(!b)$('nm').value=n;$('sg').innerHTML='';lookup()}
+function lookup(){const bc=$('bc').value.trim();const o=bc&&idx().by.has(bc)?idx().by.get(bc).slice().sort((x,y)=>x.exp<y.exp?-1:1):[];
+ const sg=(bc&&!o.length)||(bc&&o.length&&false)?suggest(bc):[];$('sg').innerHTML=sg.map(p=>'<div class="sgi" onclick="pick(\''+esc(p.bc).replace(/\\/g,'')+'\',\''+esc(p.name)+'\')"><span>'+esc(p.name||'بدون اسم')+'</span><small>'+esc(p.bc)+'</small></div>').join('');
  if(o.length&&!$('nm').value)$('nm').value=o[0].name||'';
  $('old').innerHTML=o.length?'<h3>البيانات القديمة لهذا الكود</h3>'+o.map(i=>card(i,`<br><button class="m" onclick="edit('${esc(i.id)}')">تعديل</button><button class="m s" onclick="dec('${esc(i.id)}')">نقص كمية (بيع)</button><button class="m r" onclick="delItem('${esc(i.id)}')">مسح القديم</button>`)).join(''):''}
 function edit(id){const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('cat').value=i.cat||'';$('ret').value=i.ret||'';$('loc').value=i.loc||'';$('sup').value=i.sup||'';$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
@@ -147,6 +159,7 @@ let saving=false;
 function save(){if(saving)return;const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
  if(r.p&&r.e<r.p){toast('تاريخ الانتهاء قبل الإنتاج');return}
  const bc=$('bc').value.trim();let nm=$('nm').value.trim();
+ if(bc&&(/[^\x21-\x7e]/.test(bc)||/^[a-zA-Z]+$/.test(bc))&&!idx().by.has(bc)){toast('اختار الصنف من القايمة أو اكتب رقم الباركود');return}
  if(!bc&&!nm){toast('اكتب الباركود أو الاسم');return}
  if(bc&&!nm){const o=items.find(i=>i.barcode===bc&&i.name);if(o)nm=o.name;else{toast('صنف جديد: اكتب اسم الصنف');$('nm').focus();return}}
  saving=true;setTimeout(()=>saving=false,400);
@@ -154,7 +167,7 @@ function save(){if(saving)return;const r=upd();if(!r.e){toast('اكتب اتني
  if(editId){const it=items.find(i=>i.id===editId);if(it)Object.assign(it,rec);else items.push({id:uid(),ts:new Date().toISOString(),...rec})}else items.push({id:uid(),ts:new Date().toISOString(),...rec});
  persist();clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
 function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
-function persist(){
+function persist(){iv++;
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id))notifs.push({id:'n'+i.id,itemId:i.id,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
  store(K,items);store(N,notifs);store(D,dels);
@@ -176,6 +189,24 @@ function setUrl(){const u=prompt('الصق رابط الشيت (Web app URL)',lo
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[['barcode','name','category','returnable','shelf','supplier','production','expiry','months','qty']].concat(items.map(i=>[i.barcode,i.name,i.cat,i.ret,i.loc,i.sup,i.prod,i.exp,i.months,i.qty]));
  const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='stock-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function crc32(b){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const e=new TextEncoder(),parts=[],cd=[];let off=0;const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+ for(const[n,t]of files){const nb=e.encode(n),d=e.encode(t),c=crc32(d);const h=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)]);parts.push(h,nb,d);
+  cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);off+=h.length+nb.length+d.length}
+ let cs=0;cd.forEach(x=>cs+=x.length);const n=files.length;const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(n),...u16(n),...u32(cs),...u32(off),0,0]);return new Blob([...parts,...cd,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xl(v){return String(v??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function colL(i){return String.fromCharCode(65+i)}
+function exportXlsx(){const H=['الباركود','الاسم','القسم','مرتجع','الرف','المورد','تاريخ الإنتاج','تاريخ الانتهاء','المدة (شهور)','الكمية','الحالة'];
+ const R=[H].concat(items.slice().sort((x,y)=>x.exp<y.exp?-1:1).map(i=>[i.barcode,i.name,i.cat,i.ret,i.loc,i.sup,i.prod,i.exp,i.months,i.qty,left(i.exp).txt]));
+ const rows=R.map((r,ri)=>'<row r="'+(ri+1)+'">'+r.map((v,ci)=>{const ref=colL(ci)+(ri+1);return(typeof v==='number'&&isFinite(v))?'<c r="'+ref+'"><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+(ri===0?' s="1"':'')+'><is><t xml:space="preserve">'+xl(v)+'</t></is></c>'}).join('')+'</row>').join('');
+ const sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="28" customWidth="1"/><col min="3" max="11" width="15" customWidth="1"/></cols><sheetData>'+rows+'</sheetData><autoFilter ref="A1:K'+R.length+'"/></worksheet>';
+ const f=[['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+ ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+ ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Stock" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">Stock!$A$1:$K$'+R.length+'</definedName></definedNames></workbook>'],
+ ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+ ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B5E20"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" borderId="0" xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+ ['xl/worksheets/sheet1.xml',sheet]];
+ const b=zip(f);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='stock-'+today()+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('اتصدّر ملف Excel')}
 function shareSoon(){const a=items.filter(soon).sort((x,y)=>x.exp<y.exp?-1:1);
  if(!a.length){toast('مفيش أصناف قربت تنتهي');return}
  const t='أصناف قربت تنتهي:\n'+a.map(i=>'- '+(i.name||i.barcode)+' ('+i.qty+') ينتهي '+i.exp+' - '+left(i.exp).txt).join('\n');
