@@ -93,7 +93,7 @@ function catList(){const m=new Set(DEFC);items.forEach(i=>{const c=(i.cat||'').t
 function fillCats(){const l=catList();$('cats').innerHTML=l.map(c=>'<option>'+esc(c)+'</option>').join('');
  $('cq').innerHTML=l.map(c=>'<button type="button" class="m s" style="margin:0;padding:6px 12px;font-size:14px" onclick="$(\'cat\').value=this.textContent">'+esc(c)+'</button>').join('');
  const cur=$('cf').value;$('cf').innerHTML='<option value="">كل الأقسام</option>'+l.map(c=>'<option>'+esc(c)+'</option>').join('')+'<option value="__none">بدون قسم</option>';$('cf').value=cur}
-let iv=0;let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
+let DIS=load('stock_dis',[]);let iv=0;let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
 const $=i=>document.getElementById(i);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2500)}
 const iso=d=>d.toISOString().slice(0,10);
@@ -114,7 +114,7 @@ const soon=i=>i.exp<=addM(today(),AM);
 function setAM(){const v=Math.min(12,Math.max(1,Math.floor(+$('am').value)||3));AM=v;$('am').value=v;CFG.am=v;try{localStorage.setItem('stock_cfg',JSON.stringify(CFG))}catch(e){}persist();toast('اتحفظ')}
 const views=['abt','home','exp','list','notif','set','fefo','log'];
 function show(w,fromPop){views.forEach(i=>$(i).classList.add('hide'));const v=w==='all'?'list':w;$(v).classList.remove('hide');stop();
- if(w==='all')render();if(w==='notif')renderN();if(w==='home'){summary();urgent()}if(w==='fefo')renderF();if(w==='log')renderLog();if(w==='set'){$('am').value=AM;$('about').textContent='عدد الأصناف: '+items.length+' • الإشعارات: '+notifs.length}
+ if(w==='all')render();if(w==='notif'){renderN();if(notifs.some(n=>!n.read)){notifs.forEach(n=>n.read=true);persist()}}if(w==='home'){summary();urgent()}if(w==='fefo')renderF();if(w==='log')renderLog();if(w==='set'){$('am').value=AM;$('about').textContent='عدد الأصناف: '+items.length+' • الإشعارات: '+notifs.length}
  if(!fromPop&&history.state?.v!==w)history.pushState({v:w},'');window.scrollTo(0,0)}
 window.addEventListener('popstate',e=>{show(e.state?.v||'home',true)});
 history.replaceState({v:'home'},'');
@@ -173,12 +173,12 @@ function save(){if(saving)return;const r=upd();if(!r.e){toast('اكتب اتني
  persist();clearEdit();$('nm').value=nm;lookup();sync();toast('اتحفظ ✔')}
 function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function persist(){iv++;fillCats();
- items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id))notifs.push({id:'n'+i.id,itemId:i.id,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
+ items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id)&&!DIS.includes(i.id+'|'+i.exp))notifs.push({id:'n'+i.id,itemId:i.id,read:false,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
  store(K,items);store(N,notifs);store(D,dels);
- $('badge').textContent=notifs.length;$('badge').classList.toggle('hide',!notifs.length);if(!$('home').classList.contains('hide')){summary();urgent()}}
-function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"><b>${esc(n.name)}</b> • عدد ${esc(n.qty)}<br>${esc(n.barcode)}<br>ينتهي ${esc(n.exp)}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${esc(n.id)}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
-function delN(id){notifs=notifs.filter(n=>n.id!==id);persist();renderN()}
+ const unr=notifs.filter(n=>!n.read).length;$('badge').textContent=unr;$('badge').classList.toggle('hide',!unr);store('stock_dis',DIS);if(!$('home').classList.contains('hide')){summary();urgent()}}
+function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"${n.read?'':' style="background:#fffbe6;box-shadow:0 0 0 2px #f9a82566"'}>${n.read?'':'<span style="float:left;background:#d32f2f;color:#fff;border-radius:8px;padding:0 8px;font-size:12px">جديد</span>'}<b>${esc(n.name)}</b> • عدد ${esc(n.qty)}<br>${esc(n.barcode)}<br>ينتهي ${esc(n.exp)}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${esc(n.id)}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
+function delN(id){const x=notifs.find(n=>n.id===id);if(x){DIS.push(x.itemId+'|'+x.exp);if(DIS.length>2000)DIS=DIS.slice(-1000)}notifs=notifs.filter(n=>n.id!==id);persist();renderN()}
 let stream,timer;
 async function scan(){
  const photo=()=>{toast('هنفتح الكاميرا تصور الباركود');$('file').click()};
