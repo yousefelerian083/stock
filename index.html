@@ -226,7 +226,7 @@ function go(f){filt=f;$('q').value='';show('all')}
 function openExp(){clearEdit();['bc','nm'].forEach(i=>$(i).value='');lookup();show('exp')}
 function card(i,btns){const l=left(i.exp);return`<div class="card ${l.c}"><b>${esc(i.name||i.barcode)}</b> • عدد ${esc(i.qty)}<br>${esc(i.barcode)}${meta(i)}<br>ينتهي ${esc(i.exp)}<br><span class="t ${l.c}">${l.txt}</span>${i.synced?'':' ⏳'}${l.c==='yel'?'<div style="font-size:13px;color:var(--mut)">فكر في تخفيض السعر أو العرض عليه</div>':''}${bar(i,l.c)}${btns||''}</div>`}
 function meta(i){const a=[i.cat,i.ret,i.loc&&('رف '+i.loc),i.sup&&('مورد '+i.sup)].filter(Boolean);return a.length?'<br><span style="font-size:13px;color:var(--mut)">'+a.map(esc).join(' • ')+'</span>':''}
-function bar(i,c){if(!i.prod||i.exp<=i.prod)return'';const tot=days(i.prod,i.exp),used=Math.min(tot,Math.max(0,days(i.prod,today())));const p=Math.round(used/tot*100);return`<div class="bar"><i style="width:${p}%;background:${c==='red'?'#e53935':c==='yel'?'#f9a825':'#43a047'}"></i></div>`}
+function bar(i,c){let tot=0;if(i.prod&&i.exp>i.prod)tot=days(i.prod,i.exp);else if(+i.months>0)tot=Math.round(+i.months*30.4);else tot=365;const rem=Math.min(tot,Math.max(0,days(today(),i.exp)));const p=tot>0?Math.round(rem/tot*100):0;return`<div class="bar"><i style="width:${p}%;background:${c==='red'?'#e53935':c==='yel'?'#f9a825':'#43a047'}"></i></div>`}
 function stepQ(n){$('qt').value=Math.max(1,(Math.floor(+$('qt').value)||1)+n)}
 function urgent(){const a=items.slice().sort((x,y)=>x.exp<y.exp?-1:1).filter(i=>soon(i)).slice(0,5);$('urg').innerHTML=a.length?'<div class="urg">الأقرب انتهاءً</div>'+a.map(i=>card(i)).join(''):''}
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').classList.remove('hide')});window.addEventListener('appinstalled',()=>{$('inst').classList.add('hide');dip=null});
@@ -455,7 +455,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v25';
+const VER='v26';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
