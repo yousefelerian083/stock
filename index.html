@@ -96,6 +96,8 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
 <div id="toast" class="hide"></div><script>
+window.STOCK_URL=window.STOCK_URL||'';
+window.STOCK_CLIENT_ID=window.STOCK_CLIENT_ID||'';
 const CLIENT_ID=window.STOCK_CLIENT_ID||'',BAKED_URL=window.STOCK_URL||'',AUTH=!!CLIENT_ID;
 let SES=null;try{SES=JSON.parse(localStorage.getItem('stock_auth'))}catch(e){}
 let TOKV=null;try{TOKV=JSON.parse(localStorage.getItem('stock_tok'))}catch(e){}
@@ -232,12 +234,14 @@ async function scan(){
  const photo=()=>{toast('هنفتح الكاميرا تصور الباركود');$('file').click()};
  if(!('BarcodeDetector'in window)||!navigator.mediaDevices?.getUserMedia){photo();return}
  stop();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){photo();return}
- const v=$('v');v.srcObject=stream;v.classList.remove('hide');try{await v.play()}catch(e){}let d;try{d=new BarcodeDetector()}catch(e){stop();photo();return}
- let busy=false;timer=setInterval(async()=>{if(busy)return;busy=true;try{const r=await d.detect(v);if(r.length){$('bc').value=r[0].rawValue;stop();lookup();navigator.vibrate&&navigator.vibrate(120);toast('اتقرا: '+r[0].rawValue)}}catch(e){}busy=false},350)}
+ const v=$('v');v.srcObject=stream;v.classList.remove('hide');try{await v.play()}catch(e){}let d;try{d=await mkDet()}catch(e){stop();photo();return}
+ let busy=false;timer=setInterval(async()=>{if(busy)return;busy=true;try{const r=pickBarcode(await d.detect(v));if(r){$('bc').value=r;stop();lookup();navigator.vibrate&&navigator.vibrate(120);toast('اتقرا: '+r)}}catch(e){}busy=false},350)}
+async function mkDet(){return new BarcodeDetector()}
+function pickBarcode(l){for(const x of(l||[])){const v=String(x.rawValue||'').trim(),f=x.format||'';if(/^\d{4,}$/.test(v))return v}return''}
 function stop(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('v').classList.add('hide')}
 async function fromPhoto(inp){const f=inp.files[0];inp.value='';if(!f)return;
  if(!('BarcodeDetector'in window)){toast('القراءة مش مدعومة هنا، اكتب الرقم');return}
- try{const r=await new BarcodeDetector().detect(await createImageBitmap(f));if(r.length){$('bc').value=r[0].rawValue;lookup();toast('اتقرا: '+r[0].rawValue)}else toast('ماقدرتش أقرأ الباركود، صور تاني أو اكتب الرقم')}catch(e){toast('ماقدرتش أقرأ الصورة، اكتب الرقم')}}
+ try{const r=pickBarcode(await (await mkDet()).detect(await createImageBitmap(f)));if(r){$('bc').value=r;lookup();toast('اتقرا: '+r)}else toast('ماقدرتش أقرأ الباركود، صور تاني أو اكتب الرقم')}catch(e){toast('ماقدرتش أقرأ الصورة، اكتب الرقم')}}
 function setUrl(){const u=prompt('الصق رابط الشيت (Web app URL)',localStorage.getItem(U)||'');if(u!==null){localStorage.setItem(U,u.trim());sync(true)}}
 function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const rows=[['barcode','name','category','returnable','shelf','supplier','production','expiry','months','qty']].concat(items.map(i=>[i.barcode,i.name,i.cat,i.ret,i.loc,i.sup,i.prod,i.exp,i.months,i.qty]));
@@ -387,7 +391,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v17';
+const VER='v18';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
