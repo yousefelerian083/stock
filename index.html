@@ -73,6 +73,7 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
 <button class="s" onclick="sync(true)">مزامنة الآن</button>
 <button class="s" id="urlb" onclick="setUrl()">ربط Google Sheet (للمدير فقط)</button><button class="s hide" id="sob" onclick="signOut()">تسجيل خروج</button>
+<div id="verl" style="text-align:center;font-size:13px;color:var(--mut);padding:6px"></div>
 <button class="s" onclick="shareSummary()">مشاركة ملخص الصلاحيات (واتساب)</button>
 <button class="s" onclick="shareReturns()">مشاركة قائمة المرتجعات حسب المورد</button>
 <button class="s" onclick="exportXlsx()">تصدير الأصناف (Excel)</button>
@@ -373,5 +374,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+const VER='v15';
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
+document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
