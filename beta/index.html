@@ -363,6 +363,7 @@ async function syncAuth(manual,u){
  const r=await rr.json();
  if(r.error==='auth'){TOKV=null;try{localStorage.removeItem('stock_tok')}catch(e){}$('st').textContent='سجّل دخول';$('reauth').classList.remove('hide');return}
  if(r.error==='blocked'){wipe();items=[];notifs=[];dels=[];SES=null;await showGate('الحساب ده اتوقف. كلم المدير.');return}
+ if(r.error==='server'){$('st').textContent='خطأ: '+String(r.msg||'').slice(0,60);try{console.log('stock server error',r)}catch(e){}return}
  if(!r.ok||!Array.isArray(r.items))throw 0;
  SES={...SES,me:r.me};try{localStorage.setItem('stock_auth',JSON.stringify(SES))}catch(e){}
  const rj=r.rejected||{items:[],del:[]};
@@ -391,7 +392,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v18-beta';
+const VER='v19-beta';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
