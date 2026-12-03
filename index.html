@@ -120,6 +120,7 @@ h3{font-weight:800}
 <label>العدد</label><div class="stepper"><button type="button" class="s" onclick="stepQ(-1)">−</button><input autocomplete="off" id="qt" type="number" inputmode="numeric" value="1"><button type="button" class="s" onclick="stepQ(1)">+</button></div>
 <div id="calc" class="card"></div>
 <button onclick="save()" id="sv">حفظ (إضافة فوق القديم)</button>
+<button class="s hide" id="sv2" onclick="save(true)">حفظ كدفعة جديدة (إضافة فوق القديم)</button>
 <button class="s hide" id="cx" onclick="clearEdit()">إلغاء التعديل</button>
 <div style="font-size:13px;color:#555">اكتب اتنين من التلاتة: إنتاج / انتهاء / مدة</div>
 </div>
@@ -248,8 +249,8 @@ function lookup(){const bc=$('bc').value.trim();const o=bc&&idx().by.has(bc)?idx
  const sg=(bc&&!o.length)||(bc&&o.length&&false)?suggest(bc):[];$('sg').innerHTML=sg.map(p=>'<div class="sgi" onclick="pick(\''+esc(p.bc).replace(/\\/g,'')+'\',\''+esc(p.name)+'\')"><span>'+esc(p.name||'بدون اسم')+'</span><small>'+esc(p.bc)+'</small></div>').join('');
  if(o.length&&!$('nm').value)$('nm').value=o[0].name||'';
  $('old').innerHTML=o.length?'<h3>البيانات القديمة لهذا الكود</h3>'+o.map(i=>card(i,`${can('edit')||can('delete')?'<br>':''}${can('edit')?`<button class="m" onclick="edit('${esc(i.id)}')">تعديل</button><button class="m s" onclick="dec('${esc(i.id)}')">نقص كمية (بيع)</button>`:''}${can('delete')?`<button class="m r" onclick="delItem('${esc(i.id)}')">مسح القديم</button>`:''}`)).join(''):''}
-function edit(id){TO=[];UT=new Set;if(!can('edit')){toast('التعديل للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('cat').value=i.cat||'';$('ret').value=i.ret||'';$('loc').value=i.loc||'';$('sup').value=i.sup||'';$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
-function clearEdit(){editId=null;TO=[];UT=new Set;$('calc').style.cssText='';['pd','ed','mo','loc','sup','cat'].forEach(i=>$(i).value='');$('ret').value='';$('qt').value=1;$('calc').textContent='';$('ft').textContent='إضافة دفعة';$('sv').textContent='حفظ (إضافة فوق القديم)';$('cx').classList.add('hide')}
+function edit(id){TO=[];UT=new Set;if(!can('edit')){toast('التعديل للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('cat').value=i.cat||'';$('ret').value=i.ret||'';$('loc').value=i.loc||'';$('sup').value=i.sup||'';$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');$('sv2').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
+function clearEdit(){editId=null;TO=[];UT=new Set;$('calc').style.cssText='';['pd','ed','mo','loc','sup','cat'].forEach(i=>$(i).value='');$('ret').value='';$('qt').value=1;$('calc').textContent='';$('ft').textContent='إضافة دفعة';$('sv').textContent='حفظ (إضافة فوق القديم)';$('cx').classList.add('hide');$('sv2').classList.add('hide')}
 function modal(t,html){$('mt').textContent=t;$('mb').innerHTML=html;$('modal').classList.remove('hide')}
 function closeModal(){$('modal').classList.add('hide')}
 function logIt(i,qty,reason){LOG.push({ts:new Date().toISOString(),name:i.name||i.barcode,barcode:i.barcode,qty,reason,exp:i.exp,cat:i.cat||''});if(LOG.length>5000)LOG=LOG.slice(-5000);store('stock_log',LOG)}
@@ -271,7 +272,7 @@ function upd(ev){const t=ev&&ev.target&&ev.target.id;NOTE='';if(t){TO=TO.filter(
  return r}
 ['pd','ed','mo'].forEach(i=>$(i).addEventListener('input',upd));
 let saving=false;
-function save(){if(saving)return;if(editId&&!can('edit')){toast('التعديل للمدير بس');return}const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
+function save(nw){const EID=nw?null:editId;if(saving)return;if(EID&&!can('edit')){toast('التعديل للمدير بس');return}const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
  if(r.p&&r.e<r.p){toast('تاريخ الانتهاء قبل الإنتاج');return}
  const bc=$('bc').value.trim();let nm=$('nm').value.trim();
  if(bc&&(/[^\x21-\x7e]/.test(bc)||/^[a-zA-Z]+$/.test(bc))&&!idx().by.has(bc)){toast('اختار الصنف من القايمة أو اكتب رقم الباركود');return}
@@ -279,9 +280,9 @@ function save(){if(saving)return;if(editId&&!can('edit')){toast('التعديل 
  if(bc&&!nm){const o=items.find(i=>i.barcode===bc&&i.name);if(o)nm=o.name;else{toast('صنف جديد: اكتب اسم الصنف');$('nm').focus();return}}
  saving=true;setTimeout(()=>saving=false,400);
  const rec={cat:$('cat').value.trim(),ret:$('ret').value,loc:$('loc').value.trim(),sup:$('sup').value.trim(),barcode:bc,name:nm,prod:r.p||'',exp:r.e,months:r.m??'',qty:Math.max(1,Math.floor(+$('qt').value)||1),synced:false};
- if(editId){const it=items.find(i=>i.id===editId);if(it&&rec.qty<it.qty&&!window.__qr){saving=false;window.__pend=rec;const d=it.qty-rec.qty;modal('نقصت '+d+' من الكمية. السبب؟','<button class="s" onclick="qtyReason(\'اتباعت\')">اتباعت</button><button class="s" onclick="qtyReason(\'مرتجع للمورد\')">رجعتها للمورد</button><button class="r" onclick="qtyReason(\'تالف / منتهي\')">تالف / منتهي</button><button class="s" onclick="qtyReason(\'تصحيح خطأ\')">كنت غلطان في الإدخال</button><button class="m" onclick="window.__pend=null;closeModal()">إلغاء</button>');return}
+ if(EID){const it=items.find(i=>i.id===EID);if(it&&rec.qty<it.qty&&!window.__qr){saving=false;window.__pend=rec;const d=it.qty-rec.qty;modal('نقصت '+d+' من الكمية. السبب؟','<button class="s" onclick="qtyReason(\'اتباعت\')">اتباعت</button><button class="s" onclick="qtyReason(\'مرتجع للمورد\')">رجعتها للمورد</button><button class="r" onclick="qtyReason(\'تالف / منتهي\')">تالف / منتهي</button><button class="s" onclick="qtyReason(\'تصحيح خطأ\')">كنت غلطان في الإدخال</button><button class="m" onclick="window.__pend=null;closeModal()">إلغاء</button>');return}
   if(it){if(rec.qty<it.qty&&window.__qr)logIt(it,it.qty-rec.qty,window.__qr);Object.assign(it,rec)}else items.push({id:uid(),ts:new Date().toISOString(),...rec})}else items.push({id:uid(),ts:new Date().toISOString(),...rec});
- persist();clearEdit();$('nm').value=nm;lookup();sync();const lf=left(r.e);toast('اتحفظ ✔'+(!editId&&lf.c!=='grn'?' ⚠ انتبه: صلاحية قصيرة عند الاستلام ('+lf.txt+')':''))}
+ persist();clearEdit();$('nm').value=nm;lookup();sync();const lf=left(r.e);toast('اتحفظ ✔'+(!EID&&lf.c!=='grn'?' ⚠ انتبه: صلاحية قصيرة عند الاستلام ('+lf.txt+')':''))}
 function qtyReason(r){closeModal();if(!window.__pend)return;window.__qr=r;try{save()}finally{window.__qr=null;window.__pend=null}}
 function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function persist(){iv++;fillCats();
@@ -454,7 +455,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v24';
+const VER='v25';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
