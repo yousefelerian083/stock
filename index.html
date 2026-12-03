@@ -155,7 +155,7 @@ body{padding-bottom:96px!important}#toast{bottom:84px!important}
 <div id="fefo" class="hide"><button class="s" onclick="show('home')">رجوع</button>
 <div class="card" style="font-size:14px">الأقرب انتهاءً يتباع الأول (FEFO). رتب حسب:</div>
 <div id="chips2"><button class="m s" onclick="fg='none';renderF()">بدون</button><button class="m s" onclick="fg='cat';renderF()">القسم</button><button class="m s" onclick="fg='loc';renderF()">المكان</button></div><div id="fl"></div></div>
-<div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><button class="s" onclick="shareLog()">مشاركة تقرير آخر 30 يوم</button><div id="ll"></div></div>
+<div id="trash" class="hide"><button class="s" onclick="show('log')">رجوع</button><h3>سلة المحذوفات</h3><p style="color:var(--mut);font-size:13px">أي دفعة اتمسحت بتفضل هنا 30 يوم وتقدر ترجّعها. وكمان محفوظة في تبويب الأرشيف في الشيت.</p><div id="tl"></div></div><div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><button class="s" onclick="shareLog()">مشاركة تقرير آخر 30 يوم</button><div id="ll"></div><button class="s" onclick="show('trash')">سلة المحذوفات</button></div>
 <div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input autocomplete="off" id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m g" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
@@ -181,7 +181,7 @@ function onCred(r){const t=r&&r.credential,p=t&&jwt(t);if(!p||!p.email)return;TO
 async function showGate(msg){$('gate').classList.remove('hide');$('gmsg').textContent=msg||'';if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()){$('gbtn').innerHTML='<button onclick="location.href=\'/\'" style="background:#fff;color:#1b5e20;border:0;border-radius:24px;padding:14px 28px;font:inherit;font-weight:700">افتح Yousef Hub وسجّل دخولك</button>';return}try{await initGIS();google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'ar'})}catch(e){$('gmsg').textContent='محتاج نت عشان تسجّل دخول أول مرة'}}
 async function getToken(){adoptHub();if(TOKV&&TOKV.exp-60>Date.now()/1000)return TOKV.t;if(!navigator.onLine)return null;
  try{await initGIS();const w=new Promise(r=>{credWait=r;setTimeout(()=>{if(credWait===r){credWait=null;r(null)}},7000)});google.accounts.id.prompt();return await w}catch(e){return null}}
-function wipe(){['stock_items','stock_notifs','stock_dels','stock_backup','stock_log','stock_dis','stock_auth','stock_tok','stock_users_seen'].forEach(k=>localStorage.removeItem(k))}
+function wipe(){['stock_items','stock_notifs','stock_dels','stock_backup','stock_log','stock_trash','stock_dr','stock_dis','stock_auth','stock_tok','stock_users_seen'].forEach(k=>localStorage.removeItem(k))}
 function signOut(){const un=items.filter(i=>!i.synced).length;if(un&&!confirm('فيه '+un+' صنف لسه ماتبعتش. لو خرجت هيضيعوا. تكمل؟'))return;try{google.accounts.id.disableAutoSelect()}catch(e){}wipe();location.reload()}
 function applyRole(){$('usrb').classList.toggle('hide',!(AUTH&&isAdmin()));$('sob').classList.toggle('hide',!AUTH);$('urlb').classList.toggle('hide',AUTH&&!!BAKED_URL||AUTH&&!isAdmin());$('am').disabled=AUTH&&!isAdmin();
  if(AUTH&&isAdmin()){const seen=+localStorage.getItem('stock_users_seen')||0;const nu=Math.max(0,USERS.length-seen);$('usrb').textContent='المستخدمين ('+USERS.length+')'+(nu?' • '+nu+' جديد':'')}}
@@ -194,7 +194,7 @@ function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('المساحة ممتلئة');return false}}
 let CFG={};try{CFG=JSON.parse(localStorage.getItem('stock_cfg'))||{}}catch(e){}
 let AM=Math.min(12,Math.max(1,+CFG.am||3));
-let LOG=load('stock_log',[]),fg='none';
+let LOG=load('stock_log',[]),fg='none';let TR=load('stock_trash',[]),DR=load('stock_dr',{});(function(){const lim=Date.now()-30*864e5;TR=TR.filter(x=>Date.parse(x.t)>=lim);try{localStorage.setItem('stock_trash',JSON.stringify(TR))}catch(e){}})();function toTrash(i,reason){const c=Object.assign({},i);delete c.synced;TR.push({t:new Date().toISOString(),reason,it:c});DR[i.id]=reason;try{localStorage.setItem('stock_trash',JSON.stringify(TR));localStorage.setItem('stock_dr',JSON.stringify(DR))}catch(e){}}
 const DEFC=['منظفات','استراتيجي','مجمدات','أجبان','مشروبات','خضار','لحوم','فراخ','مقرمشات'];
 function catList(){const m=new Set(DEFC);items.forEach(i=>{const c=(i.cat||'').trim();if(c)m.add(c)});return[...m]}
 function fillCats(){const l=catList();$('cats').innerHTML=l.map(c=>'<option>'+esc(c)+'</option>').join('');
@@ -219,9 +219,9 @@ function left(e){const t=today();
  return{txt:'باقي '+m+' شهر و '+d+' يوم',c:days(t,e)<=3?'red':e<=addM(t,AM)?'yel':'grn'}}
 const soon=i=>i.exp<=addM(today(),AM);
 function setAM(){if(AUTH&&!isAdmin()){toast('تغيير مدة التنبيه للمدير بس');$('am').value=AM;return}const v=Math.min(12,Math.max(1,Math.floor(+$('am').value)||3));AM=v;$('am').value=v;CFG.am=v;CFG.amDirty=true;try{localStorage.setItem('stock_cfg',JSON.stringify(CFG))}catch(e){}persist();toast('اتحفظ')}
-const views=['usr','abt','home','exp','list','notif','set','fefo','log'];
+const views=['trash','usr','abt','home','exp','list','notif','set','fefo','log'];
 function show(w,fromPop){views.forEach(i=>$(i).classList.add('hide'));const v=w==='all'?'list':w;$(v).classList.remove('hide');stop();
- if(w==='all')render();if(w==='notif'){renderN();if(notifs.some(n=>!n.read)){notifs.forEach(n=>n.read=true);persist()}}if(w==='home'){summary();urgent()}if(w==='fefo')renderF();if(w==='usr')renderU();if(w==='log')renderLog();if(w==='set'){$('am').value=AM;$('about').textContent='عدد الأصناف: '+items.length+' • الإشعارات: '+notifs.length}
+ if(w==='all')render();if(w==='notif'){renderN();if(notifs.some(n=>!n.read)){notifs.forEach(n=>n.read=true);persist()}}if(w==='home'){summary();urgent()}if(w==='fefo')renderF();if(w==='usr')renderU();if(w==='log')renderLog();if(w==='trash')renderTrash();if(w==='set'){$('am').value=AM;$('about').textContent='عدد الأصناف: '+items.length+' • الإشعارات: '+notifs.length}
  if(!fromPop&&history.state?.v!==w)history.pushState({v:w},'');window.scrollTo(0,0)}
 window.addEventListener('popstate',e=>{show(e.state?.v||'home',true)});
 history.replaceState({v:'home'},'');
@@ -264,12 +264,14 @@ function modal(t,html){$('mt').textContent=t;$('mb').innerHTML=html;$('modal').c
 function closeModal(){$('modal').classList.add('hide')}
 function logIt(i,qty,reason){LOG.push({ts:new Date().toISOString(),name:i.name||i.barcode,barcode:i.barcode,qty,reason,exp:i.exp,cat:i.cat||''});if(LOG.length>5000)LOG=LOG.slice(-5000);store('stock_log',LOG)}
 function delItem(id){if(!can('delete')){toast('المسح للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;modal('ليه بتمسح الدفعة؟','<button class="s" onclick="doDel(\''+esc(id)+'\',\'اتباعت\')">اتباعت كلها</button><button class="s" onclick="doDel(\''+esc(id)+'\',\'مرتجع للمورد\')">رجعتها للمورد</button><button class="r" onclick="doDel(\''+esc(id)+'\',\'تالف / منتهي\')">تالف / منتهي</button><button class="s" onclick="doDel(\''+esc(id)+'\',\'تصحيح خطأ\')">كنت غلطان في الإدخال</button><button class="m" onclick="closeModal()">إلغاء</button>')}
-function doDel(id,reason){closeModal();if(!can('delete')){toast('المسح للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;logIt(i,i.qty,reason);items=items.filter(x=>x.id!==id);dels.push(id);persist();if(editId===id)clearEdit();lookup();sync();toast('اتمسحت')}
+function doDel(id,reason){closeModal();if(!can('delete')){toast('المسح للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;logIt(i,i.qty,reason);toTrash(i,reason);items=items.filter(x=>x.id!==id);dels.push(id);persist();if(editId===id)clearEdit();lookup();sync();toast('اتمسحت')}
 function dec(id){if(!can('edit')){toast('التعديل للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;const v=prompt('اتباع كام من '+(i.name||i.barcode)+'؟ (الموجود '+i.qty+')','1');if(v===null)return;const n=Math.floor(+v);if(!(n>=1)){toast('رقم غلط');return}
  if(n>=i.qty){doDel(id,'اتباعت');return}i.qty-=n;i.synced=false;logIt(i,n,'اتباع جزء');persist();lookup();sync();toast('اتنقص '+n)}
 function renderF(){const a=items.slice().sort((x,y)=>x.exp<y.exp?-1:1);let h='';
  if(fg==='none')h=a.map(i=>card(i)).join('');else{const k=fg==='cat'?'cat':'loc',m={};a.forEach(i=>{(m[i[k]||'غير محدد']=m[i[k]||'غير محدد']||[]).push(i)});h=Object.keys(m).map(g=>'<h3>'+esc(g)+' ('+m[g].length+')</h3>'+m[g].map(i=>card(i)).join('')).join('')}
  $('fl').innerHTML=h||'<div class="card">مفيش أصناف</div>'}
+function renderTrash(){const a=TR.slice().reverse();$('tl').innerHTML=a.length?a.map((x,k)=>{const i=x.it,left=Math.max(0,30-Math.floor((Date.now()-Date.parse(x.t))/864e5));return '<div class="card" style="padding:10px 12px">'+esc(i.name||i.barcode)+' • كمية '+esc(i.qty)+'<br><span style="font-size:13px;color:var(--mut)">انتهاء '+esc(i.exp)+' • '+esc(x.reason)+' • اتمسحت '+esc(x.t.slice(0,10))+' • باقي '+left+' يوم</span><br><button class="s" onclick="restoreT('+(a.length-1-k)+')">رجّعها</button></div>'}).join(''):'<div class="card">السلة فاضية</div>'}
+function restoreT(k){if(!can('delete')){toast('مش مسموح');return}const x=TR[k];if(!x)return;const i=Object.assign({},x.it,{synced:false});if(items.some(y=>y.id===i.id)){toast('موجودة بالفعل');return}items.push(i);dels=dels.filter(d=>d!==i.id);delete DR[i.id];TR.splice(k,1);try{localStorage.setItem('stock_trash',JSON.stringify(TR));localStorage.setItem('stock_dr',JSON.stringify(DR))}catch(e){}persist();sync();renderTrash();toast('اتردّت')}
 function renderLog(){const d=addD(today(),-30),a=LOG.filter(x=>x.ts.slice(0,10)>=d),by={};a.forEach(x=>{by[x.reason]=(by[x.reason]||0)+(+x.qty||0)});
  $('rep').innerHTML='<div class="card"><b>آخر 30 يوم (عدد القطع)</b><br>'+(Object.keys(by).map(k=>esc(k)+': <b>'+by[k]+'</b>').join('<br>')||'مفيش حركة')+'</div>';
  $('ll').innerHTML=LOG.slice(-100).reverse().map(x=>'<div class="card" style="padding:8px 12px">'+esc(x.name)+' • '+esc(x.qty)+'<br><span style="font-size:13px;color:var(--mut)">'+esc(x.reason)+' • '+esc(x.ts.slice(0,10))+'</span></div>').join('')}
@@ -368,7 +370,7 @@ function applyTheme(){let t='auto';try{t=localStorage.getItem('stock_theme')||'a
 function cycleTheme(){let t='auto';try{t=localStorage.getItem('stock_theme')||'auto'}catch(e){}t=t==='auto'?'dark':t==='dark'?'light':'auto';try{localStorage.setItem('stock_theme',t)}catch(e){}applyTheme()}
 function expiredList(){return items.filter(i=>i.exp<today())}
 function purgeAsk(){if(!can('delete')){toast('المسح للمدير بس');return}const x=expiredList();if(!x.length){toast('مفيش أصناف منتهية');return}modal('سحب كل المنتهي','<div>هيتسحب <b>'+x.length+'</b> دفعة منتهية ويتسجلوا في السجل كـ "تالف / منتهي".</div><button class="r" onclick="purgeDo()">تأكيد السحب</button><button class="s" onclick="closeModal()">إلغاء</button>')}
-function purgeDo(){closeModal();if(!can('delete'))return;const x=expiredList();x.forEach(i=>{logIt(i,i.qty,'تالف / منتهي');dels.push(i.id)});const ids=new Set(x.map(i=>i.id));items=items.filter(i=>!ids.has(i.id));persist();sync();toast('اتسحب '+x.length+' دفعة منتهية');try{show('home')}catch(e){}}
+function purgeDo(){closeModal();if(!can('delete'))return;const x=expiredList();x.forEach(i=>{logIt(i,i.qty,'تالف / منتهي');toTrash(i,'تالف / منتهي');dels.push(i.id)});const ids=new Set(x.map(i=>i.id));items=items.filter(i=>!ids.has(i.id));persist();sync();toast('اتسحب '+x.length+' دفعة منتهية');try{show('home')}catch(e){}}
 applyTheme();
 function exportXlsx(){
  const byTab=new Map();catList().forEach(c=>byTab.set(sheetName(c),[]));
@@ -435,16 +437,16 @@ let syncing=false,again=false;
 async function syncAuth(manual,u){
  if(!SES){return}
  const tok=await getToken();if(!tok){$('st').textContent='سجّل دخول';if(SES)$('reauth').classList.remove('hide');syncing=false;return}
- const p=items.filter(i=>!i.synced),d=dels.slice(),su=pendSU,am=(isAdmin()&&CFG.amDirty)?AM:undefined;
- const rr=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:tok,items:p.map(({synced,...x})=>x),del:d,am,setuser:su||undefined})});if(!rr.ok)throw 0;
- const r=await rr.json();
+ let lg=[];const p=items.filter(i=>!i.synced),d=dels.slice(),su=pendSU,am=(isAdmin()&&CFG.amDirty)?AM:undefined;
+ const rr=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:tok,items:p.map(({synced,...x})=>x),del:d,delreasons:DR,log:(lg=LOG.filter(x=>!x.s).slice(0,200)),am,setuser:su||undefined})});if(!rr.ok)throw 0;
+ const r=await rr.json();if(!r.error){lg.forEach(x=>x.s=1);store('stock_log',LOG)}
  if(r.error==='auth'){TOKV=null;try{localStorage.removeItem('stock_tok')}catch(e){}$('st').textContent='سجّل دخول';$('reauth').classList.remove('hide');return}
  if(r.error==='blocked'){wipe();items=[];notifs=[];dels=[];SES=null;await showGate('الحساب ده اتوقف. كلم المدير.');return}
  if(r.error==='server'){$('st').textContent='خطأ: '+String(r.msg||'').slice(0,60);try{console.log('stock server error',r)}catch(e){}return}
  if(!r.ok||!Array.isArray(r.items))throw 0;
  SES={...SES,me:r.me};try{localStorage.setItem('stock_auth',JSON.stringify(SES))}catch(e){}
  const rj=r.rejected||{items:[],del:[]};
- p.forEach(i=>i.synced=true);dels=dels.filter(x=>!d.includes(x)||false);
+ p.forEach(i=>i.synced=true);dels=dels.filter(x=>!d.includes(x)||false);d.forEach(k=>delete DR[k]);try{localStorage.setItem('stock_dr',JSON.stringify(DR))}catch(e){}
  if(rj.items.length||rj.del.length)toast('بعض التغييرات ماتقبلتش: مفيش صلاحية');
  if(su)pendSU=null;if(am!==undefined&&!(rj.cfg)){CFG.amDirty=false}
  if(r.cfg&&r.cfg.am&&!CFG.amDirty){AM=Math.min(12,Math.max(1,+r.cfg.am||3));CFG.am=AM;try{localStorage.setItem('stock_cfg',JSON.stringify(CFG))}catch(e){}}
@@ -469,7 +471,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 adoptHub();applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v27';
+const VER='v28';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
