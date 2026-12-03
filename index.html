@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1b5e20"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><title>Stock</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5b3df5"><link rel="icon" href="app-icon.svg"><link rel="apple-touch-icon" href="app-icon.svg"><title>Stock</title>
 <style>
 :root{--bg:#eef2ef;--fg:#1d2a22;--card:#fff;--mut:#5d6b63;--pri:#1b5e20;--pri2:#2e7d32;--bd:#cfd8d2;--sh:0 2px 10px #0000001a}
 @media(prefers-color-scheme:dark){:root{--bg:#10150f;--fg:#e8efe9;--card:#1a221b;--mut:#9fb0a4;--bd:#34423a;--sh:0 2px 10px #0008}}
@@ -35,13 +35,70 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 #gate{position:fixed;inset:0;background:linear-gradient(160deg,#1b5e20,#43a047);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}#gate img{width:120px;height:120px;border-radius:50%;border:4px solid #fff8;object-fit:cover}#gate h1{font-size:40px;margin:10px 0;letter-spacing:2px}#gbtn{margin:18px 0;min-height:44px}#gmsg{min-height:24px;font-size:15px}
 #reauth{background:#fff3cd;color:#664d03;padding:8px 14px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between}#reauth button{width:auto;margin:0;padding:6px 14px}
 .urg{font-size:15px;color:var(--mut);margin:14px 4px 0}
+/* ===== modern UI v2 ===== */
+:root{--pri:#5b3df5;--pri2:#2563eb;--acc:#06b6d4;--bg:#f3f5ff;--fg:#14182e;--card:#fff;--mut:#6b7494;--bd:#e3e7f7;--sh:0 8px 24px rgba(70,60,190,.10);--g1:linear-gradient(135deg,#7c3aed,#2563eb 60%,#06b6d4)}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1020;--fg:#eef0ff;--card:#161b33;--mut:#9aa3c7;--bd:#262d52;--sh:0 8px 24px rgba(0,0,0,.45)}}
+[data-theme=dark]{--bg:#0c1020;--fg:#eef0ff;--card:#161b33;--mut:#9aa3c7;--bd:#262d52;--sh:0 8px 24px rgba(0,0,0,.45)}
+[data-theme=light]{--bg:#f3f5ff;--fg:#14182e;--card:#fff;--mut:#6b7494;--bd:#e3e7f7;--sh:0 8px 24px rgba(70,60,190,.10)}
+body{background:radial-gradient(1200px 500px at 100% -10%,rgba(124,58,237,.12),transparent 60%),radial-gradient(900px 500px at -10% 0,rgba(6,182,212,.12),transparent 55%),var(--bg);font-family:"Segoe UI","Noto Sans Arabic",Tahoma,system-ui,-apple-system,sans-serif}
+header{background:var(--g1);border-radius:0 0 28px 28px;padding:14px 18px 16px;box-shadow:0 10px 30px rgba(60,50,200,.30)}
+header img{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+header h1{font-size:26px;font-weight:800;letter-spacing:.5px}
+#bell,#inf{background:rgba(255,255,255,.18);border-radius:14px;width:42px;height:42px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;box-shadow:none;backdrop-filter:blur(4px)}
+#bell svg{width:24px;height:24px}
+#badge{top:-5px;left:-5px;background:#ff3b5c;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#st{color:#fff;opacity:.85}
+main{padding:16px;max-width:520px;animation:fade .3s}
+button{border-radius:18px;font-weight:700;background:var(--g1);box-shadow:0 8px 18px rgba(80,60,220,.28);transition:transform .12s,box-shadow .2s}
+button:active{transform:scale(.97)}
+button.hero{display:flex;align-items:center;justify-content:space-between;text-align:right;padding:18px 20px;border-radius:26px;background:linear-gradient(135deg,#7c3aed 0%,#2563eb 55%,#06b6d4 100%);box-shadow:0 14px 30px rgba(70,60,220,.38);position:relative;overflow:hidden;margin:4px 0 12px}
+button.hero::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);left:-50px;top:-70px}
+button.hero .ht{display:flex;flex-direction:column;gap:4px;z-index:1}
+button.hero b{font-size:30px;letter-spacing:1px}
+button.hero small{font-size:14px;font-weight:500;opacity:.9}
+button.hero .hi{z-index:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+button.s{background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:var(--sh);font-weight:600}
+button.r{background:linear-gradient(135deg,#ff5d5d,#ef4444);box-shadow:0 8px 18px rgba(239,68,68,.35)}
+button.m{background:var(--g1);border-radius:14px}
+.grid{gap:12px}
+.grid button.tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:96px;padding:14px;text-align:right;font-size:15px;border-radius:22px}
+.tile i{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.tile span{line-height:1.3}
+.grid button.tile[style*="grid-column"]{flex-direction:row-reverse;align-items:center;min-height:64px;justify-content:flex-end;gap:14px}
+.card{border-radius:22px;border:1px solid var(--bd);box-shadow:var(--sh);padding:15px;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.red,.yel,.grn{border-right-width:7px}
+.card.red{background:linear-gradient(270deg,rgba(239,68,68,.16),transparent 45%),var(--card)}
+.card.yel{background:linear-gradient(270deg,rgba(251,191,36,.20),transparent 45%),var(--card)}
+.card.grn{background:linear-gradient(270deg,rgba(34,197,94,.14),transparent 45%),var(--card)}
+.t{display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;margin:4px 0}
+.t.red{background:rgba(239,68,68,.14)}.t.yel{background:rgba(251,191,36,.22);color:#b45309}.t.grn{background:rgba(34,197,94,.16)}
+.bar{height:8px;border-radius:6px}
+#rbar{height:14px!important;border-radius:8px!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+#sum{background:var(--card);padding:16px}
+#sum a{display:inline-block;padding:4px 12px;border-radius:999px;text-decoration:none;font-weight:700;background:rgba(100,116,139,.12)}
+#sum a[style*="d32f2f"]{background:rgba(239,68,68,.14)}#sum a[style*="b27c00"]{background:rgba(251,191,36,.25)}#sum a[style*="2e7d32"]{background:rgba(34,197,94,.16)}
+#sum>b:first-child,#sum b{font-weight:800}
+input,select{border-radius:16px;border:1.5px solid var(--bd);background:var(--card);padding:14px;font-size:17px}
+input:focus,select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(91,61,245,.15)}
+label{font-weight:600;color:var(--mut)}
+#chips button{background:rgba(91,61,245,.10);color:var(--pri);box-shadow:none;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
+[data-theme=dark] #chips button.s{color:#c4b5fd}
+#chips button.r{background:linear-gradient(135deg,#ff5d5d,#ef4444);color:#fff;box-shadow:0 6px 14px rgba(239,68,68,.3)}
+#chips button.g{background:linear-gradient(135deg,#34d399,#22c55e);color:#fff;box-shadow:0 6px 14px rgba(34,197,94,.3)}
+#chips button[style*="f9a825"]{background:#fbbf24!important;color:#4a3000;box-shadow:0 6px 14px rgba(251,191,36,.35)}
+#toast{background:rgba(20,24,46,.92);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#modal .card{border-radius:26px;animation:pop .25s both}
+#gate{background:var(--g1)}
+#gate img{border-radius:50%;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+h3{font-weight:800}
 </style></head><body>
-<div id="gate" class="hide"><img src="icon.svg" alt=""><h1>Stock</h1><div style="font-size:18px">سجّل دخولك بحساب Google عشان تفتح التطبيق</div><div id="gbtn"></div><div id="gmsg"></div></div>
-<header><img src="icon.svg" alt="Yousef" onclick="show('abt')" style="cursor:pointer"><h1 onclick="show('home')" style="cursor:pointer">Stock</h1><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button></header><div id="reauth" class="hide"><span>سجّل دخول تاني عشان المزامنة تكمل</span><button class="m" onclick="showGate()">دخول</button></div><main>
+<div id="gate" class="hide"><img src="app-icon.svg" alt=""><h1>Stock</h1><div style="font-size:18px">سجّل دخولك بحساب Google عشان تفتح التطبيق</div><div id="gbtn"></div><div id="gmsg"></div></div>
+<header><img src="app-icon.svg" alt="Stock" onclick="show('home')" style="cursor:pointer"><h1 onclick="show('home')" style="cursor:pointer">Stock</h1><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button><button id="inf" aria-label="About" onclick="show('abt')"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></button></header><div id="reauth" class="hide"><span>سجّل دخول تاني عشان المزامنة تكمل</span><button class="m" onclick="showGate()">دخول</button></div><main>
 <div id="home">
-<button class="hero" onclick="openExp()">Expire</button>
+<button class="hero" onclick="openExp()"><span class="ht"><b>Expire</b><small>سجّل صلاحية صنف جديد</small></span><svg class="hi" viewBox="0 0 120 96" width="104" height="84"><rect x="6" y="70" width="108" height="8" rx="4" fill="#fff" opacity=".55"/><rect x="14" y="28" width="22" height="42" rx="6" fill="#fff"/><rect x="20" y="20" width="10" height="10" rx="3" fill="#fff" opacity=".8"/><rect x="42" y="38" width="26" height="32" rx="5" fill="#fde047"/><rect x="42" y="38" width="26" height="9" rx="4" fill="#fb923c"/><rect x="74" y="22" width="22" height="48" rx="6" fill="#a5f3fc"/><rect x="79" y="14" width="12" height="10" rx="3" fill="#a5f3fc" opacity=".8"/><circle cx="94" cy="26" r="20" fill="#fff"/><circle cx="94" cy="26" r="15" fill="#f1f5ff"/><path d="M94 16v10l7 5" stroke="#5b3df5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="sum" class="card"></div>
-<div class="grid"><button class="s hide" id="usrb" style="grid-column:1/-1" onclick="show('usr')">المستخدمين</button><button class="s" style="grid-column:1/-1" onclick="show('all')">كل الأصناف</button><button class="s" onclick="shareSoon()">مشاركة القريب انتهاؤه</button><button class="s" onclick="show('fefo')">ترتيب السحب (الأقرب أولاً)</button><button class="s" onclick="show('log')">سجل الحركة والتقارير</button><button class="s" onclick="show('set')">إعدادات ونسخ احتياطي</button></div>
+<div class="grid"><button class="s tile hide" id="usrb" style="grid-column:1/-1" onclick="show('usr')"><i style="background:linear-gradient(135deg,#f472b6,#a855f7)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.8 2 1.9 2 3.4V19h6v-2.5c0-2.3-4.700-3.500-7-3.500z"/></svg></i><span>المستخدمين</span></button><button class="s tile" style="grid-column:1/-1" onclick="show('all')"><i style="background:linear-gradient(135deg,#6366f1,#3b82f6)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z"/></svg></i><span>كل الأصناف</span></button><button class="s tile" onclick="shareSoon()"><i style="background:linear-gradient(135deg,#fb923c,#f43f5e)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M18 16a3 3 0 0 0-2.4 1.2L8.9 13.3a3 3 0 0 0 0-2.6l6.7-3.9A3 3 0 1 0 15 5.5c0 .2 0 .5.1.7L8.4 10.1a3 3 0 1 0 0 3.8l6.7 3.9c-.1.2-.1.4-.1.7a3 3 0 1 0 3-2.5z"/></svg></i><span>مشاركة القريب انتهاؤه</span></button><button class="s tile" onclick="show('fefo')"><i style="background:linear-gradient(135deg,#06b6d4,#3b82f6)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg></i><span>ترتيب السحب (الأقرب أولاً)</span></button><button class="s tile" onclick="show('log')"><i style="background:linear-gradient(135deg,#8b5cf6,#d946ef)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg></i><span>سجل الحركة والتقارير</span></button><button class="s tile" onclick="show('set')"><i style="background:linear-gradient(135deg,#64748b,#334155)"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.9 7.9 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 3h4l.4-3c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></i><span>إعدادات ونسخ احتياطي</span></button></div>
 <button class="s hide" id="inst" onclick="installApp()" style="background:#1565c0">تثبيت التطبيق على الموبايل</button>
 <div id="urg"></div>
 </div>
@@ -92,12 +149,12 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <div class="card" style="font-size:14px">الأقرب انتهاءً يتباع الأول (FEFO). رتب حسب:</div>
 <div id="chips2"><button class="m s" onclick="fg='none';renderF()">بدون</button><button class="m s" onclick="fg='cat';renderF()">القسم</button><button class="m s" onclick="fg='loc';renderF()">المكان</button></div><div id="fl"></div></div>
 <div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><button class="s" onclick="shareLog()">مشاركة تقرير آخر 30 يوم</button><div id="ll"></div></div>
-<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
+<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m g" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
 <div id="toast" class="hide"></div><script>
-window.STOCK_URL=window.STOCK_URL||'';
-window.STOCK_CLIENT_ID=window.STOCK_CLIENT_ID||'';
+window.STOCK_URL=window.STOCK_URL||'https://script.google.com/macros/s/AKfycbxYQVO1rNHC3y6HB835e7AB6TU6zr7lug5hnwQoy1EW42xuL-qsglseZziPRGRPRpyHag/exec';
+window.STOCK_CLIENT_ID=window.STOCK_CLIENT_ID||'398845686626-v43g6jg9k2vad4c2nqcun5sjnsnqbdk3.apps.googleusercontent.com';
 const CLIENT_ID=window.STOCK_CLIENT_ID||'',BAKED_URL=window.STOCK_URL||'',AUTH=!!CLIENT_ID;
 let SES=null;try{SES=JSON.parse(localStorage.getItem('stock_auth'))}catch(e){}
 let TOKV=null;try{TOKV=JSON.parse(localStorage.getItem('stock_tok'))}catch(e){}
@@ -363,6 +420,7 @@ async function syncAuth(manual,u){
  const r=await rr.json();
  if(r.error==='auth'){TOKV=null;try{localStorage.removeItem('stock_tok')}catch(e){}$('st').textContent='سجّل دخول';$('reauth').classList.remove('hide');return}
  if(r.error==='blocked'){wipe();items=[];notifs=[];dels=[];SES=null;await showGate('الحساب ده اتوقف. كلم المدير.');return}
+ if(r.error==='server'){$('st').textContent='خطأ: '+String(r.msg||'').slice(0,60);try{console.log('stock server error',r)}catch(e){}return}
  if(!r.ok||!Array.isArray(r.items))throw 0;
  SES={...SES,me:r.me};try{localStorage.setItem('stock_auth',JSON.stringify(SES))}catch(e){}
  const rj=r.rejected||{items:[],del:[]};
@@ -391,7 +449,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v18';
+const VER='v22';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
