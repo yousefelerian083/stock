@@ -3,6 +3,8 @@
 <style>
 :root{--bg:#eef2ef;--fg:#1d2a22;--card:#fff;--mut:#5d6b63;--pri:#1b5e20;--pri2:#2e7d32;--bd:#cfd8d2;--sh:0 2px 10px #0000001a}
 @media(prefers-color-scheme:dark){:root{--bg:#10150f;--fg:#e8efe9;--card:#1a221b;--mut:#9fb0a4;--bd:#34423a;--sh:0 2px 10px #0008}}
+[data-theme=dark]{--bg:#10150f;--fg:#e8efe9;--card:#1a221b;--mut:#9fb0a4;--bd:#34423a;--sh:0 2px 10px #0008}
+[data-theme=light]{--bg:#eef2ef;--fg:#1d2a22;--card:#fff;--mut:#5d6b63;--bd:#cfd8d2;--sh:0 2px 10px #0000001a}
 *{-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);padding-bottom:90px}
 header{background:linear-gradient(135deg,#1b5e20,#43a047);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:5;box-shadow:var(--sh)}
@@ -74,6 +76,8 @@ video{width:100%;border-radius:14px;background:#000}.hide{display:none!important
 <button class="s" onclick="sync(true)">مزامنة الآن</button>
 <button class="s" id="urlb" onclick="setUrl()">ربط Google Sheet (للمدير فقط)</button><button class="s hide" id="sob" onclick="signOut()">تسجيل خروج</button>
 <div id="verl" style="text-align:center;font-size:13px;color:var(--mut);padding:6px"></div>
+<button class="s" id="thb" onclick="cycleTheme()">المظهر</button>
+<button class="r" onclick="purgeAsk()">سحب كل الأصناف المنتهية (للمدير)</button>
 <button class="s" onclick="shareSummary()">مشاركة ملخص الصلاحيات (واتساب)</button>
 <button class="s" onclick="shareReturns()">مشاركة قائمة المرتجعات حسب المورد</button>
 <button class="s" onclick="exportXlsx()">تصدير الأصناف (Excel)</button>
@@ -276,6 +280,13 @@ async function shareReturns(){const x=returnText();if(!x){toast('مفيش مرت
 function riskBar(){let r=0,y=0,g=0;items.forEach(i=>{const q=+i.qty||0,c=left(i.exp).c;if(c==='red')r+=q;else if(c==='yel')y+=q;else g+=q});const t=r+y+g;if(!t)return'';const p=v=>(v*100/t).toFixed(1);return'<div id="rbar" style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px"><i style="width:'+p(r)+'%;background:#d32f2f"></i><i style="width:'+p(y)+'%;background:#f9a825"></i><i style="width:'+p(g)+'%;background:#2e7d32"></i></div><div style="font-size:12px;color:var(--mut);margin-top:3px">قطع في الخطر: '+r+' • قريب: '+y+' • سليم: '+g+'</div>'}
 function logText(){const L=String.fromCharCode(10),d=addD(today(),-30),a=LOG.filter(x=>x.ts.slice(0,10)>=d),by={},it={};a.forEach(x=>{const q=+x.qty||0;by[x.reason]=(by[x.reason]||0)+q;const k=x.name+' ('+x.reason+')';it[k]=(it[k]||0)+q});let o='تقرير حركة آخر 30 يوم - '+today();if(!a.length)return o+L+'مفيش حركة';Object.keys(by).forEach(k=>o+=L+k+': '+by[k]);o+=L+L+'الأكتر:';Object.entries(it).sort((x,y)=>y[1]-x[1]).slice(0,10).forEach(e=>o+=L+'- '+e[0]+' : '+e[1]);return o}
 async function shareLog(){const x=logText();try{if(navigator.share){await navigator.share({text:x});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(x);toast('تم نسخ التقرير')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(x))}}
+const THN={auto:'تلقائي',dark:'داكن',light:'فاتح'};
+function applyTheme(){let t='auto';try{t=localStorage.getItem('stock_theme')||'auto'}catch(e){}if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('thb');if(b)b.textContent='المظهر: '+THN[t]}
+function cycleTheme(){let t='auto';try{t=localStorage.getItem('stock_theme')||'auto'}catch(e){}t=t==='auto'?'dark':t==='dark'?'light':'auto';try{localStorage.setItem('stock_theme',t)}catch(e){}applyTheme()}
+function expiredList(){return items.filter(i=>i.exp<today())}
+function purgeAsk(){if(!can('delete')){toast('المسح للمدير بس');return}const x=expiredList();if(!x.length){toast('مفيش أصناف منتهية');return}modal('سحب كل المنتهي','<div>هيتسحب <b>'+x.length+'</b> دفعة منتهية ويتسجلوا في السجل كـ "تالف / منتهي".</div><button class="r" onclick="purgeDo()">تأكيد السحب</button><button class="s" onclick="closeModal()">إلغاء</button>')}
+function purgeDo(){closeModal();if(!can('delete'))return;const x=expiredList();x.forEach(i=>{logIt(i,i.qty,'تالف / منتهي');dels.push(i.id)});const ids=new Set(x.map(i=>i.id));items=items.filter(i=>!ids.has(i.id));persist();sync();toast('اتسحب '+x.length+' دفعة منتهية');try{show('home')}catch(e){}}
+applyTheme();
 function exportXlsx(){
  const byTab=new Map();catList().forEach(c=>byTab.set(sheetName(c),[]));
  items.slice().sort((x,y)=>pkey(x)<pkey(y)?-1:pkey(x)>pkey(y)?1:x.exp<y.exp?-1:1).forEach(i=>{const n=sheetName(i.cat);if(!byTab.has(n))byTab.set(n,[]);byTab.get(n).push(i)});
@@ -374,7 +385,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v15';
+const VER='v16';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
-document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
+document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
