@@ -110,14 +110,14 @@ h3{font-weight:800}
 <label>أو اكتب رقم الباركود أو اسم الصنف (بحث فوري)</label><input id="bc" autocomplete="off" placeholder="باركود أو اسم..." oninput="lookup()"><div id="sg"></div>
 <div id="old"></div>
 <h3 id="ft">إضافة دفعة</h3>
-<label>اسم الصنف</label><input id="nm">
-<label>القسم</label><input id="cat" list="cats" placeholder="مثال: مشروبات"><datalist id="cats"></datalist><div id="cq" style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"></div>
-<label>تاريخ الإنتاج</label><input id="pd" type="date">
-<label>تاريخ الانتهاء</label><input id="ed" type="date">
-<label>مدة الصلاحية بالشهور</label><input id="mo" type="number" inputmode="numeric">
+<label>اسم الصنف</label><input autocomplete="off" id="nm">
+<label>القسم</label><input autocomplete="off" id="cat" list="cats" placeholder="مثال: مشروبات"><datalist id="cats"></datalist><div id="cq" style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 8px"></div>
+<label>تاريخ الإنتاج</label><input autocomplete="off" id="pd" type="date">
+<label>تاريخ الانتهاء</label><input autocomplete="off" id="ed" type="date">
+<label>مدة الصلاحية بالشهور</label><input autocomplete="off" id="mo" type="number" inputmode="numeric">
 <label>مرتجع / مش مرتجع</label><select id="ret"><option value="">غير محدد</option><option>مرتجع</option><option>مش مرتجع</option></select>
-<label>مكان الرف (اختياري)</label><input id="loc"><label>المورد (اختياري)</label><input id="sup">
-<label>العدد</label><div class="stepper"><button type="button" class="s" onclick="stepQ(-1)">−</button><input id="qt" type="number" inputmode="numeric" value="1"><button type="button" class="s" onclick="stepQ(1)">+</button></div>
+<label>مكان الرف (اختياري)</label><input autocomplete="off" id="loc"><label>المورد (اختياري)</label><input autocomplete="off" id="sup">
+<label>العدد</label><div class="stepper"><button type="button" class="s" onclick="stepQ(-1)">−</button><input autocomplete="off" id="qt" type="number" inputmode="numeric" value="1"><button type="button" class="s" onclick="stepQ(1)">+</button></div>
 <div id="calc" class="card"></div>
 <button onclick="save()" id="sv">حفظ (إضافة فوق القديم)</button>
 <button class="s hide" id="cx" onclick="clearEdit()">إلغاء التعديل</button>
@@ -129,7 +129,7 @@ h3{font-weight:800}
 <a href="tel:01025691602" style="display:inline-block;margin-top:6px;padding:12px 22px;border-radius:24px;background:var(--pri2);color:#fff;text-decoration:none;font-weight:bold">Call 01025691602</a></div></div>
 <div id="usr" class="hide"><button class="s" onclick="show('home')">رجوع</button><div class="card" id="uhead"></div><div id="ul"></div></div>
 <div id="set" class="hide"><button class="s" onclick="show('home')">رجوع</button>
-<div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
+<div class="card"><label>التنبيه قبل الانتهاء بـ (شهور)</label><input autocomplete="off" id="am" type="number" inputmode="numeric" min="1" max="12" onchange="setAM()"><div style="font-size:13px;color:#555">الافتراضي 3 شهور. بيأثر على اللون الأصفر والإشعارات الجديدة.</div></div>
 <button class="s" onclick="sync(true)">مزامنة الآن</button>
 <button class="s" id="urlb" onclick="setUrl()">ربط Google Sheet (للمدير فقط)</button><button class="s hide" id="sob" onclick="signOut()">تسجيل خروج</button>
 <div id="verl" style="text-align:center;font-size:13px;color:var(--mut);padding:6px"></div>
@@ -149,7 +149,7 @@ h3{font-weight:800}
 <div class="card" style="font-size:14px">الأقرب انتهاءً يتباع الأول (FEFO). رتب حسب:</div>
 <div id="chips2"><button class="m s" onclick="fg='none';renderF()">بدون</button><button class="m s" onclick="fg='cat';renderF()">القسم</button><button class="m s" onclick="fg='loc';renderF()">المكان</button></div><div id="fl"></div></div>
 <div id="log" class="hide"><button class="s" onclick="show('home')">رجوع</button><div id="rep"></div><button class="s" onclick="shareLog()">مشاركة تقرير آخر 30 يوم</button><div id="ll"></div></div>
-<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m g" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
+<div id="list" class="hide"><button class="s" onclick="show('home')">رجوع</button><input autocomplete="off" id="q" placeholder="بحث بالاسم أو الباركود" oninput="rdb()"><select id="cf" onchange="render()" style="font-size:17px;padding:11px;width:100%;margin:0 0 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg)"></select><div id="chips"><button class="m s" onclick="setF('all')">الكل</button><button class="m r" onclick="setF('red')">منتهي / خطر</button><button class="m" style="background:#f9a825" onclick="setF('yel')">قريب</button><button class="m g" onclick="setF('grn')">سليم</button></div><div id="items"></div></div>
 <div id="notif" class="hide"><button class="s" onclick="show('home')">رجوع</button><div style="font-size:14px;color:#555">أصناف باقي عليها 3 شهور أو أقل. الإشعار مابيتشالش غير لما تمسحه.</div><div id="nl"></div></div>
 </main><div id="modal" class="hide" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center"><div class="card" style="width:85%;max-width:420px"><div id="mt" style="font-weight:bold;margin-bottom:8px"></div><div id="mb"></div></div></div>
 <div id="toast" class="hide"></div><script>
@@ -177,7 +177,7 @@ function applyRole(){$('usrb').classList.toggle('hide',!(AUTH&&isAdmin()));$('so
  if(AUTH&&isAdmin()){const seen=+localStorage.getItem('stock_users_seen')||0;const nu=Math.max(0,USERS.length-seen);$('usrb').textContent='المستخدمين ('+USERS.length+')'+(nu?' • '+nu+' جديد':'')}}
 function renderU(){const seen=USERS.length;try{localStorage.setItem('stock_users_seen',seen)}catch(e){}
  $('uhead').innerHTML='عدد المسجلين: <b>'+USERS.length+'</b><div style="font-size:13px;color:var(--mut)">الموظف الجديد بيدخل بصلاحية إضافة أصناف بس. فعّل التعديل أو المسح لأي حد، أو احظره.</div>';
- $('ul').innerHTML=USERS.map(u=>{const a=u.role==='admin',b=u.status==='blocked',e=esc(u.email);return`<div class="card${b?' red':''}"><b>${esc(u.name||u.email)}</b>${a?' • مدير':''}<br><span style="direction:ltr;display:inline-block;font-size:14px">${e}</span><br><span style="font-size:13px;color:var(--mut)">أول دخول ${esc(u.firstSeen)} • آخر دخول ${esc(u.lastSeen)}</span>`+(a?'':`<br><label style="display:inline-block;margin-left:14px"><input type="checkbox" style="width:auto;margin:0 6px" ${u.canEdit?'checked':''} onchange="userAct('${e}',{canEdit:this.checked})">تعديل</label><label style="display:inline-block"><input type="checkbox" style="width:auto;margin:0 6px" ${u.canDelete?'checked':''} onchange="userAct('${e}',{canDelete:this.checked})">مسح</label><br><button class="m ${b?'s':'r'}" onclick="userAct('${e}',{status:'${b?'active':'blocked'}'})">${b?'إلغاء الحظر':'حظر'}</button>`)+'</div>'}).join('')}
+ $('ul').innerHTML=USERS.map(u=>{const a=u.role==='admin',b=u.status==='blocked',e=esc(u.email);return`<div class="card${b?' red':''}"><b>${esc(u.name||u.email)}</b>${a?' • مدير':''}<br><span style="direction:ltr;display:inline-block;font-size:14px">${e}</span><br><span style="font-size:13px;color:var(--mut)">أول دخول ${esc(u.firstSeen)} • آخر دخول ${esc(u.lastSeen)}</span>`+(a?'':`<br><label style="display:inline-block;margin-left:14px"><input autocomplete="off" type="checkbox" style="width:auto;margin:0 6px" ${u.canEdit?'checked':''} onchange="userAct('${e}',{canEdit:this.checked})">تعديل</label><label style="display:inline-block"><input autocomplete="off" type="checkbox" style="width:auto;margin:0 6px" ${u.canDelete?'checked':''} onchange="userAct('${e}',{canDelete:this.checked})">مسح</label><br><button class="m ${b?'s':'r'}" onclick="userAct('${e}',{status:'${b?'active':'blocked'}'})">${b?'إلغاء الحظر':'حظر'}</button>`)+'</div>'}).join('')}
 function userAct(email,patch){const u=USERS.find(x=>x.email===email);if(!u||!isAdmin())return;Object.assign(u,patch);pendSU={email,canEdit:u.canEdit,canDelete:u.canDelete,status:u.status};sync(true)}
 const K='stock_items',U='stock_url',N='stock_notifs',D='stock_dels',BK='stock_backup';
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d}catch(e){try{localStorage.setItem(k+'_corrupt',localStorage.getItem(k))}catch(_){}return d}}
@@ -248,8 +248,8 @@ function lookup(){const bc=$('bc').value.trim();const o=bc&&idx().by.has(bc)?idx
  const sg=(bc&&!o.length)||(bc&&o.length&&false)?suggest(bc):[];$('sg').innerHTML=sg.map(p=>'<div class="sgi" onclick="pick(\''+esc(p.bc).replace(/\\/g,'')+'\',\''+esc(p.name)+'\')"><span>'+esc(p.name||'بدون اسم')+'</span><small>'+esc(p.bc)+'</small></div>').join('');
  if(o.length&&!$('nm').value)$('nm').value=o[0].name||'';
  $('old').innerHTML=o.length?'<h3>البيانات القديمة لهذا الكود</h3>'+o.map(i=>card(i,`${can('edit')||can('delete')?'<br>':''}${can('edit')?`<button class="m" onclick="edit('${esc(i.id)}')">تعديل</button><button class="m s" onclick="dec('${esc(i.id)}')">نقص كمية (بيع)</button>`:''}${can('delete')?`<button class="m r" onclick="delItem('${esc(i.id)}')">مسح القديم</button>`:''}`)).join(''):''}
-function edit(id){if(!can('edit')){toast('التعديل للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('cat').value=i.cat||'';$('ret').value=i.ret||'';$('loc').value=i.loc||'';$('sup').value=i.sup||'';$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
-function clearEdit(){editId=null;['pd','ed','mo','loc','sup','cat'].forEach(i=>$(i).value='');$('ret').value='';$('qt').value=1;$('calc').textContent='';$('ft').textContent='إضافة دفعة';$('sv').textContent='حفظ (إضافة فوق القديم)';$('cx').classList.add('hide')}
+function edit(id){TO=[];UT=new Set;if(!can('edit')){toast('التعديل للمدير بس');return}const i=items.find(x=>x.id===id);if(!i)return;editId=id;$('nm').value=i.name;$('cat').value=i.cat||'';$('ret').value=i.ret||'';$('loc').value=i.loc||'';$('sup').value=i.sup||'';$('pd').value=i.prod;$('ed').value=i.exp;$('mo').value=i.months;$('qt').value=i.qty;$('ft').textContent='تعديل الدفعة القديمة';$('sv').textContent='حفظ التعديل';$('cx').classList.remove('hide');upd();$('nm').scrollIntoView({behavior:'smooth'})}
+function clearEdit(){editId=null;TO=[];UT=new Set;$('calc').style.cssText='';['pd','ed','mo','loc','sup','cat'].forEach(i=>$(i).value='');$('ret').value='';$('qt').value=1;$('calc').textContent='';$('ft').textContent='إضافة دفعة';$('sv').textContent='حفظ (إضافة فوق القديم)';$('cx').classList.add('hide')}
 function modal(t,html){$('mt').textContent=t;$('mb').innerHTML=html;$('modal').classList.remove('hide')}
 function closeModal(){$('modal').classList.add('hide')}
 function logIt(i,qty,reason){LOG.push({ts:new Date().toISOString(),name:i.name||i.barcode,barcode:i.barcode,qty,reason,exp:i.exp,cat:i.cat||''});if(LOG.length>5000)LOG=LOG.slice(-5000);store('stock_log',LOG)}
@@ -263,7 +263,12 @@ function renderF(){const a=items.slice().sort((x,y)=>x.exp<y.exp?-1:1);let h='';
 function renderLog(){const d=addD(today(),-30),a=LOG.filter(x=>x.ts.slice(0,10)>=d),by={};a.forEach(x=>{by[x.reason]=(by[x.reason]||0)+(+x.qty||0)});
  $('rep').innerHTML='<div class="card"><b>آخر 30 يوم (عدد القطع)</b><br>'+(Object.keys(by).map(k=>esc(k)+': <b>'+by[k]+'</b>').join('<br>')||'مفيش حركة')+'</div>';
  $('ll').innerHTML=LOG.slice(-100).reverse().map(x=>'<div class="card" style="padding:8px 12px">'+esc(x.name)+' • '+esc(x.qty)+'<br><span style="font-size:13px;color:var(--mut)">'+esc(x.reason)+' • '+esc(x.ts.slice(0,10))+'</span></div>').join('')}
-function upd(){const r=resolve($('pd').value,$('ed').value,$('mo').value);$('calc').textContent=r.e?left(r.e).txt+' (ينتهي '+r.e+')':'';return r}
+let TO=[],UT=new Set,NOTE='';
+function upd(ev){const t=ev&&ev.target&&ev.target.id;NOTE='';if(t){TO=TO.filter(x=>x!==t);if(ev.target.value!=='')TO.push(t);UT.add(t)}
+ let r=null;if(TO.length>=2){const k=TO.slice(-2),g={pd:'',ed:'',mo:''};k.forEach(i=>g[i]=$(i).value);r=resolve(g.pd,g.ed,g.mo);const th=['pd','ed','mo'].find(i=>!k.includes(i));const val=th==='pd'?r.p:th==='ed'?r.e:(r.m==null?'':r.m);if(UT.has(th)&&$(th).value&&String($(th).value)!==String(val))NOTE='اتغيّر '+({pd:'تاريخ الإنتاج',ed:'تاريخ الانتهاء',mo:'المدة'})[th]+' تلقائياً عشان يطابق الحقلين التانيين';$(th).value=val==null?'':val;UT.delete(th)}
+ else r=resolve($('pd').value,$('ed').value,$('mo').value);
+ const cc=$('calc');if(r.e){const L=left(r.e),col={red:['#fee2e2','#b91c1c'],yel:['#fef3c7','#b45309'],grn:['#dcfce7','#15803d']}[L.c];cc.style.cssText='background:'+col[0]+';color:'+col[1]+';text-align:center;font-weight:800';cc.innerHTML='<div style="font-size:24px"></div><div style="font-size:14px;font-weight:600;margin-top:4px"></div>';cc.children[0].textContent=L.txt;cc.children[1].textContent='ينتهي '+r.e+(NOTE?' - '+NOTE:'')}else{cc.style.cssText='';cc.textContent=''}
+ return r}
 ['pd','ed','mo'].forEach(i=>$(i).addEventListener('input',upd));
 let saving=false;
 function save(){if(saving)return;if(editId&&!can('edit')){toast('التعديل للمدير بس');return}const r=upd();if(!r.e){toast('اكتب اتنين من: تاريخ الإنتاج / تاريخ الانتهاء / المدة');return}
@@ -449,7 +454,7 @@ async function sync(manual){const u=window.STOCK_URL||BAKED_URL||localStorage.ge
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist();sync()}});window.addEventListener('online',()=>sync());
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
-const VER='v23-beta';
+const VER='v24-beta';
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
 </script></body></html>
