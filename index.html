@@ -71,6 +71,7 @@ button.m{background:var(--g1);border-radius:14px}
 .card.red{background:linear-gradient(270deg,rgba(239,68,68,.16),transparent 45%),var(--card)}
 .card.yel{background:linear-gradient(270deg,rgba(251,191,36,.20),transparent 45%),var(--card)}
 .card.grn{background:linear-gradient(270deg,rgba(34,197,94,.14),transparent 45%),var(--card)}
+.card.bad{background:linear-gradient(270deg,rgba(120,113,108,.18),transparent 45%),var(--card);box-shadow:0 0 0 2px #a8a29e55}
 .t{display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;margin:4px 0}
 .t.red{background:rgba(239,68,68,.14)}.t.yel{background:rgba(251,191,36,.22);color:#b45309}.t.grn{background:rgba(34,197,94,.16)}
 .bar{height:8px;border-radius:6px}
@@ -100,7 +101,7 @@ html.emb #hnav{display:none!important}html.emb body{padding-bottom:16px!importan
 body{padding-bottom:96px!important}#toast{bottom:84px!important}
 </style></head><body>
 <div id="gate" class="hide"><img src="app-icon.svg" alt=""><h1>Stock</h1><div style="font-size:18px">سجّل دخولك بحساب Google عشان تفتح التطبيق</div><div id="gbtn"></div><div id="gmsg"></div></div>
-<header><img src="app-icon.svg" alt="Stock" onclick="show('home')" style="cursor:pointer"><h1 onclick="show('home')" style="cursor:pointer">Stock</h1><span id="verh" onclick="forceUpdate()" style="font-size:11px;opacity:.75;margin-inline-start:6px;cursor:pointer">v33</span><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button><button id="inf" aria-label="About" onclick="show('abt')"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></button></header><div id="reauth" class="hide"><span>سجّل دخول تاني عشان المزامنة تكمل</span><button class="m" onclick="showGate()">دخول</button></div><main>
+<header><img src="app-icon.svg" alt="Stock" onclick="show('home')" style="cursor:pointer"><h1 onclick="show('home')" style="cursor:pointer">Stock</h1><span id="verh" onclick="forceUpdate()" style="font-size:11px;opacity:.75;margin-inline-start:6px;cursor:pointer">v34</span><span id="pend" onclick="sync(1)" style="display:none;font-size:12px;background:#fff;color:#195999;border-radius:10px;padding:2px 8px;margin-inline-start:6px;cursor:pointer;font-weight:700"></span><span id="st"></span><button id="bell" onclick="show('notif')"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22zm6.5-6.2V11a6.5 6.5 0 0 0-5-6.3V4a1.5 1.5 0 0 0-3 0v.7A6.5 6.5 0 0 0 5.5 11v4.8L3.5 18v1h17v-1z"/></svg><span id="badge" class="hide"></span></button><button id="inf" aria-label="About" onclick="show('abt')"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></button></header><div id="reauth" class="hide"><span>سجّل دخول تاني عشان المزامنة تكمل</span><button class="m" onclick="showGate()">دخول</button></div><main>
 <div id="home">
 <button class="hero" onclick="openExp()"><span class="ht"><b>Expire</b><small>سجّل صلاحية صنف جديد</small></span><svg class="hi" viewBox="0 0 120 96" width="104" height="84"><rect x="6" y="70" width="108" height="8" rx="4" fill="#fff" opacity=".55"/><rect x="14" y="28" width="22" height="42" rx="6" fill="#fff"/><rect x="20" y="20" width="10" height="10" rx="3" fill="#fff" opacity=".8"/><rect x="42" y="38" width="26" height="32" rx="5" fill="#fde047"/><rect x="42" y="38" width="26" height="9" rx="4" fill="#fb923c"/><rect x="74" y="22" width="22" height="48" rx="6" fill="#a5f3fc"/><rect x="79" y="14" width="12" height="10" rx="3" fill="#a5f3fc" opacity=".8"/><circle cx="94" cy="26" r="20" fill="#fff"/><circle cx="94" cy="26" r="15" fill="#f1f5ff"/><path d="M94 16v10l7 5" stroke="#5b3df5" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="sum" class="card"></div>
@@ -203,7 +204,8 @@ function catList(){const m=new Set(DEFC);items.forEach(i=>{const c=(i.cat||'').t
 function fillCats(){const l=catList();$('cats').innerHTML=l.map(c=>'<option>'+esc(c)+'</option>').join('');
  $('cq').innerHTML=l.map(c=>'<button type="button" class="m s" style="margin:0;padding:6px 12px;font-size:14px" onclick="$(\'cat\').value=this.textContent">'+esc(c)+'</button>').join('');
  const cur=$('cf').value;$('cf').innerHTML='<option value="">كل الأقسام</option>'+l.map(c=>'<option>'+esc(c)+'</option>').join('')+'<option value="__none">بدون قسم</option>';$('cf').value=cur}
-let DIS=load('stock_dis',[]);let iv=0;let items=load(K,[]),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
+let DIS=load('stock_dis',[]);let iv=0;let items=load(K,[]).map(fixExp),notifs=load(N,[]),dels=load(D,[]),editId=null,filt='all';
+function fixExp(i){try{if(!i||typeof i!=='object')return i;const e=normDate(i.exp);const pr=i.prod?normDate(i.prod):'';if(e===i.exp&&pr===(i.prod||''))return i;return {...i,exp:e,prod:pr}}catch(_){return i}}
 let TOMB=load('stock_tomb',[]);
 function tomb(i,reason){TOMB.push({id:String(i.id),bc:String(i.barcode||''),name:i.name||'',exp:i.exp||'',qty:i.qty,at:new Date().toISOString(),reason:reason||''});if(TOMB.length>800)TOMB=TOMB.slice(-800);store('stock_tomb',TOMB)}
 function deadSet(){const s=new Set((dels||[]).map(String));(TOMB||[]).forEach(x=>{if(x&&x.id)s.add(String(x.id))});return s}
@@ -211,17 +213,32 @@ function deadSet(){const s=new Set((dels||[]).map(String));(TOMB||[]).forEach(x=
 function liveItems(){const s=deadSet();return (items||[]).filter(i=>i&&!s.has(String(i.id)))}
 const $=i=>document.getElementById(i);
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2500)}
-const iso=d=>d.toISOString().slice(0,10);
+function iso(d){try{return isNaN(d.getTime())?'':d.toISOString().slice(0,10)}catch(e){return ''}}
+function p2(n){return String(n).padStart(2,'0')}
+/* يقبل ISO، يوم/شهر/سنة، أرقام الشيت التسلسلية، الطوابع الزمنية، الأرقام العربية، وأي حاجة تانية -> YYYY-MM-DD أو '' */
+function normDate(v){try{
+ if(v==null||v==='')return '';
+ const raw=String(v).trim();
+ if(/^\d{5}(\.\d+)?$/.test(raw)){const n=+raw;if(n>20000&&n<80000)return iso(new Date(Date.UTC(1899,11,30)+Math.round(n)*864e5))}
+ if(/^\d{10,13}$/.test(raw)){const n=+raw;return iso(new Date(n>1e11?n:n*1000))}
+ let t=raw.replace(/[\u0660-\u0669]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x0660+48)).replace(/[\u06F0-\u06F9]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x06F0+48));
+ let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t);
+ if(m)return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
+ m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(t);
+ if(m){let y=+m[3];if(y<100)y+=2000;const d=+m[1],mo=+m[2];if(d>=1&&d<=31&&mo>=1&&mo<=12)return y+'-'+p2(mo)+'-'+p2(d)}
+ const d=new Date(t);if(!isNaN(d.getTime()))return iso(d);
+ return ''
+}catch(e){return ''}}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function addM(s,m){const d=new Date(s+'T00:00:00Z');const day=d.getUTCDate();d.setUTCMonth(d.getUTCMonth()+m);if(d.getUTCDate()!==day)d.setUTCDate(0);return iso(d)}
+function addM(s,m){const d=new Date(s+'T00:00:00Z');if(isNaN(d.getTime())||!isFinite(m))return s;const day=d.getUTCDate();d.setUTCMonth(d.getUTCMonth()+m);if(d.getUTCDate()!==day)d.setUTCDate(0);return iso(d)}
 function addD(s,n){const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return iso(d)}
-function diffM(a,b){const x=new Date(a+'T00:00:00Z'),y=new Date(b+'T00:00:00Z');let m=(y.getUTCFullYear()-x.getUTCFullYear())*12+y.getUTCMonth()-x.getUTCMonth();if(y.getUTCDate()<x.getUTCDate())m--;return m}
-function days(a,b){return Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5)}
+function diffM(a,b){const x=new Date(String(a||'')+'T00:00:00Z'),y=new Date(String(b||'')+'T00:00:00Z');if(isNaN(x.getTime())||isNaN(y.getTime()))return 0;let m=(y.getUTCFullYear()-x.getUTCFullYear())*12+y.getUTCMonth()-x.getUTCMonth();if(y.getUTCDate()<x.getUTCDate())m--;return m}
+function days(a,b){const x=new Date(String(a||'')+'T00:00:00Z'),y=new Date(String(b||'')+'T00:00:00Z');if(isNaN(x.getTime())||isNaN(y.getTime()))return 0;return Math.round((y-x)/864e5)}
 function validD(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00Z'))}
 function resolve(p,e,m){m=m===''||m==null?null:+m;if(m!=null&&(!isFinite(m)||m<0||m>600))m=null;
  if(p&&!validD(p))p='';if(e&&!validD(e))e='';
  if(!e&&p&&m!=null)e=addM(p,m);if(!p&&e&&m!=null)p=addM(e,-m);if(m==null&&p&&e)m=diffM(p,e);return{p,e,m}}
-function left(e){const t=today();
+function left(e){const t=today();if(!validD(e))return{txt:'تاريخ انتهاء غير صالح — دوس على الصنف وعدّله',c:'bad'};
  if(e<t){const m=diffM(e,t);return{txt:'منتهي من '+m+' شهر و '+days(addM(e,m),t)+' يوم',c:'red'}}
  const m=diffM(t,e),d=days(addM(t,m),e);
  return{txt:'باقي '+m+' شهر و '+d+' يوم',c:days(t,e)<=3?'red':e<=addM(t,AM)?'yel':'grn'}}
@@ -234,17 +251,17 @@ function show(w,fromPop){views.forEach(i=>$(i).classList.add('hide'));const v=w=
 window.addEventListener('popstate',e=>{show(e.state?.v||'home',true)});
 history.replaceState({v:'home'},'');
 function pkey(i){return i.barcode?String(i.barcode):'n:'+(i.name||'')}
-const RANK={red:0,yel:1,grn:2};
+const RANK={red:0,bad:1,yel:2,grn:3};
 function worst(bs){let w='grn';for(const b of bs){const c=left(b.exp).c;if(RANK[c]<RANK[w])w=c}return w}
 function grp(arr){const m=new Map();for(const i of arr){const k=pkey(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}const g=[...m.values()];g.forEach(v=>v.sort((x,y)=>x.exp<y.exp?-1:1));return g.sort((a,b)=>a[0].exp<b[0].exp?-1:1)}
-function hubSum(){try{const g=grp(liveItems());let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});localStorage.setItem('stock_sum',JSON.stringify({total:g.length,batches:liveItems().length,exp:a,soon:b,ok:c,at:Date.now()}))}catch(e){}}
-function summary(){hubSum();const g=grp(liveItems());let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});
- $('sum').innerHTML=`أصناف مسجلة: <b>${g.length}</b> <span style="font-size:13px;color:var(--mut)">(${liveItems().length} دفعة)</span><br><a href="#" onclick="go('red');return false" style="color:#d32f2f">منتهي/خطر</a> <b>${a}</b> • <a href="#" onclick="go('yel');return false" style="color:#b27c00">قريب</a> <b>${b}</b> • <a href="#" onclick="go('grn');return false" style="color:#2e7d32">سليم</a> <b>${c}</b>${riskBar()}`}
+function hubSum(){try{const g=grp(liveItems());let a=0,b=0,c=0,bd=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:w==='bad'?bd++:c++});localStorage.setItem('stock_sum',JSON.stringify({total:g.length,batches:liveItems().length,exp:a,soon:b,ok:c,bad:bd,at:Date.now()}))}catch(e){}}
+function summary(){hubSum();const g=grp(liveItems());let a=0,b=0,c=0,bd=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:w==='bad'?bd++:c++});
+ $('sum').innerHTML=`أصناف مسجلة: <b>${g.length}</b> <span style="font-size:13px;color:var(--mut)">(${liveItems().length} دفعة)</span><br>${bd?`<a href="#" onclick="go('all');return false" style="color:#78716c">بدون تاريخ صالح</a> <b>${bd}</b> • `:''}<a href="#" onclick="go('red');return false" style="color:#d32f2f">منتهي/خطر</a> <b>${a}</b> • <a href="#" onclick="go('yel');return false" style="color:#b27c00">قريب</a> <b>${b}</b> • <a href="#" onclick="go('grn');return false" style="color:#2e7d32">سليم</a> <b>${c}</b>${riskBar()}`}
 function go(f){filt=f;$('q').value='';show('all')}
 function openExp(){clearEdit();['bc','nm'].forEach(i=>$(i).value='');lookup();show('exp')}
 function card(i,btns){const l=left(i.exp);return`<div class="card ${l.c}"><b>${esc(i.name||i.barcode)}</b> • عدد ${esc(i.qty)}<br>${esc(i.barcode)}${meta(i)}<br>ينتهي ${esc(i.exp)}<br><span class="t ${l.c}">${l.txt}</span>${i.synced?'':' ⏳'}${l.c==='yel'?'<div style="font-size:13px;color:var(--mut)">فكر في تخفيض السعر أو العرض عليه</div>':''}${bar(i,l.c)}${btns||''}</div>`}
 function meta(i){const a=[i.cat,i.ret,i.loc&&('رف '+i.loc),i.sup&&('مورد '+i.sup)].filter(Boolean);return a.length?'<br><span style="font-size:13px;color:var(--mut)">'+a.map(esc).join(' • ')+'</span>':''}
-function bar(i,c){let tot=0;if(i.prod&&i.exp>i.prod)tot=days(i.prod,i.exp);else if(+i.months>0)tot=Math.round(+i.months*30.4);else tot=365;const rem=Math.min(tot,Math.max(0,days(today(),i.exp)));const p=tot>0?Math.round(rem/tot*100):0;return`<div class="bar"><i style="width:${p}%;background:${c==='red'?'#e53935':c==='yel'?'#f9a825':'#43a047'}"></i></div>`}
+function bar(i,c){let tot=0;if(i.prod&&i.exp>i.prod)tot=days(i.prod,i.exp);else if(+i.months>0)tot=Math.round(+i.months*30.4);else tot=365;const rem=Math.min(tot,Math.max(0,days(today(),i.exp)));let p=tot>0?Math.round(rem/tot*100):0;if(!isFinite(p)||p<0)p=0;if(p>100)p=100;return`<div class="bar"><i style="width:${p}%;background:${c==='red'?'#e53935':c==='yel'?'#f9a825':'#43a047'}"></i></div>`}
 function stepQ(n){$('qt').value=Math.max(1,(Math.floor(+$('qt').value)||1)+n)}
 function urgent(){const a=items.slice().sort((x,y)=>x.exp<y.exp?-1:1).filter(i=>soon(i)).slice(0,5);$('urg').innerHTML=a.length?'<div class="urg">الأقرب انتهاءً</div>'+a.map(i=>card(i)).join(''):''}
 let dip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').classList.remove('hide')});window.addEventListener('appinstalled',()=>{$('inst').classList.add('hide');dip=null});
@@ -256,7 +273,7 @@ function gcard(bs){const w=worst(bs),f=bs[0],tq=bs.reduce((n,b)=>n+(+b.qty||0),0
 function sortG(g,mode){const a=g.slice();
  if(mode==='name')return a.sort((x,y)=>{const nx=String(x[0].name||x[0].barcode||''),ny=String(y[0].name||y[0].barcode||'');const c=nx.localeCompare(ny,'ar');if(c)return c;return x[0].exp<y[0].exp?-1:x[0].exp>y[0].exp?1:0});
  return a.sort((x,y)=>x[0].exp<y[0].exp?-1:x[0].exp>y[0].exp?1:0)}
-function chipRow(){const g=grp(liveItems());let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});
+function chipRow(){const g=grp(liveItems());let a=0,b=0,c=0,bd=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:w==='bad'?bd++:c++});
  $('chips').innerHTML='<button class="m '+(filt==='all'?'s':'')+'" onclick="setF(\'all\')">الكل ('+g.length+')</button><button class="m r" onclick="setF(\'red\')">منتهي ('+a+')</button><button class="m" style="background:#f9a825" onclick="setF(\'yel\')">الأقرب أولاً ('+g.length+')</button><button class="m g" onclick="setF(\'grn\')">سليم ('+c+')</button><button class="m s" onclick="show(\'trash\')">المحذوفات ('+TR.length+')</button>'}
 /* ما حصل له: آخر الحركات المسجلة على نفس الباركود + سبب المسح لو اتمسح قبل كده */
 function hx(bs){const bc=String(bs[0].barcode||'');const L=LOG.filter(x=>String(x.barcode||'')===bc).slice(-3).reverse();
@@ -285,9 +302,9 @@ function render0(){chipRow();const q=($('q').value||'').trim().toLowerCase();con
  const hit=new Set(LV.filter(i=>matchQ(i,q)&&(filt==='all'||filt==='yel'||left(i.exp).c===filt)&&(!cfv||(cfv==='__none'?!i.cat:i.cat===cfv))).map(pkey));
  const g=sortG(grp(LV.filter(i=>hit.has(pkey(i)))),(filt==='red'||filt==='yel')?'exp':'name');
  const tot=grp(LV).length;
- const al=grp(LV);let na=0,nb=0;al.forEach(x=>{const w=worst(x);if(w==='red')na++;else if(w==='yel')nb++});
+ const al=grp(LV);let na=0,nb=0,nbd=0;al.forEach(x=>{const w=worst(x);if(w==='red')na++;else if(w==='yel')nb++;else if(w==='bad')nbd++});
  const how=filt==='yel'?'كل الأصناف بترتيب الأقرب انتهاءً':(filt==='red'?'المنتهي الأول بالأقدم انتهاءً':(filt==='grn'?'السليم أبجدياً':'أبجدي بالاسم'));
- let head=g.length?`<div style="font-size:14px;color:var(--mut);margin:4px">${g.length} صنف${q?' مطابق للبحث':''} • ${how}${(na||nb)?` • 🔴 ${na} منتهي • 🟡 ${nb} قريب`:''}${(q||cfv||filt!=='all')?` — <a href="#" onclick="setF('all');return false" style="color:#2563eb">اعرض الكل (${tot})</a>`:''}</div>`:'';
+ let head=g.length?`<div style="font-size:14px;color:var(--mut);margin:4px">${g.length} صنف${q?' مطابق للبحث':''} • ${how}${(na||nb||nbd)?` • 🔴 ${na} منتهي • 🟡 ${nb} قريب${nbd?` • ⚠️ ${nbd} بدون تاريخ`:''}`:''}${(q||cfv||filt!=='all')?` — <a href="#" onclick="setF('all');return false" style="color:#2563eb">اعرض الكل (${tot})</a>`:''}</div>`:'';
  let body=g.slice(0,150).map(gcard).join('')+(g.length>150?`<div class="card">فيه ${g.length} صنف. اكتب في البحث عشان تضيّق النتائج.</div>`:'');
  if(!g.length)body=LV.length?`<div class="card" style="padding:14px">عندك ${tot} صنف مسجل، بس الفلتر الحالي مخفي كلهم.<br><button class="s" style="margin-top:10px" onclick="setF('all')">اعرض كل الأصناف</button></div>`:`<div class="card" style="padding:14px">مفيش أصناف مسجلة على الجهاز لسه.<br><span style="font-size:12px;color:var(--mut);line-height:1.8">${diagTxt()}</span><br><button class="s" style="margin-top:10px" onclick="openExp()">أضف صنف</button> <button class="s" onclick="sync(1)">زامن مع الشيت</button></div>`;
  $('items').innerHTML=head+body}
@@ -356,6 +373,7 @@ function persist(){iv++;fillCats();
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id)&&!DIS.includes(i.id+'|'+i.exp))notifs.push({id:'n'+i.id,itemId:i.id,read:false,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
  store(K,items);store(N,notifs);store(D,dels);hubSum();
+ try{const pn=liveItems().filter(i=>!i.synced).length+((dels||[]).length);const pe=$('pend');if(pe){pe.style.display=pn?'inline-block':'none';pe.textContent=pn?('⏳ '+pn+' للرفع'):'';pe.title='دوس للرفع للشيت دلوقتي'}}catch(e){}
  const unr=notifs.filter(n=>!n.read).length;$('badge').textContent=unr;$('badge').classList.toggle('hide',!unr);store('stock_dis',DIS);if(!$('home').classList.contains('hide')){summary();urgent()}}
 function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"${n.read?'':' style="background:#fffbe6;box-shadow:0 0 0 2px #f9a82566"'}>${n.read?'':'<span style="float:left;background:#d32f2f;color:#fff;border-radius:8px;padding:0 8px;font-size:12px">جديد</span>'}<b>${esc(n.name)}</b> • عدد ${esc(n.qty)}<br>${esc(n.barcode)}<br>ينتهي ${esc(n.exp)}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${esc(n.id)}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
 function delN(id){const x=notifs.find(n=>n.id===id);if(x){DIS.push(x.itemId+'|'+x.exp);if(DIS.length>2000)DIS=DIS.slice(-1000)}notifs=notifs.filter(n=>n.id!==id);persist();renderN()}
@@ -511,7 +529,7 @@ async function restore(inp){const f=inp.files[0];inp.value='';if(!f)return;try{c
  if(!confirm('هيتضاف '+d.items.length+' صنف للموجود. تكمل؟'))return;
  const ids=new Set(items.map(i=>i.id));const dead=deadSet();d.items.forEach(i=>{if(i&&i.id&&i.exp&&!ids.has(i.id)&&!dead.has(String(i.id)))items.push({...i,id:String(i.id),barcode:String(i.barcode??''),synced:false})});
  (d.log||[]).forEach(x=>{if(x&&x.ts&&!LOG.some(y=>y.ts===x.ts&&y.barcode===x.barcode))LOG.push(x)});store('stock_log',LOG);(d.notifs||[]).forEach(n=>{if(n&&n.id&&!notifs.some(x=>x.id===n.id))notifs.push(n)});persist();sync();toast('اتسترجع ✔')}catch(e){toast('الملف مش صالح')}}
-function normRow(x){return {...x,id:String(x.id),barcode:String(x.barcode==null?'':x.barcode),qty:+x.qty||1,cat:x.cat||'',loc:x.loc||'',sup:x.sup||'',ret:x.ret||'',synced:true}}
+function normRow(x){x=fixExp(x);return {...x,id:String(x.id),barcode:String(x.barcode==null?'':x.barcode),qty:+x.qty||1,cat:x.cat||'',loc:x.loc||'',sup:x.sup||'',ret:x.ret||'',synced:true}}
 let syncing=false,again=false;
 async function syncAuth(manual,u){
  if(!SES){return}
@@ -561,7 +579,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){persist()
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 embedBoot();adoptHub();applyRole();if(AUTH&&!SES)showGate();persist();summary();urgent();sync();
 try{const VQ=new URLSearchParams(location.search).get('view');const EMB=/[?&]embed=1/.test(location.search);if((VQ&&/^(red|yel|grn|all)$/.test(VQ))||EMB){filt=(VQ&&/^(red|yel|grn|all)$/.test(VQ))?VQ:'all';setTimeout(()=>{try{fillCats();show('all')}catch(e){}},80)}}catch(e){}
-const VER='v33';
+const VER='v34';
 async function forceUpdate(){try{const r=await navigator.serviceWorker.getRegistration();if(r){toast('بيتحدّث…');await r.update();if(r.waiting)r.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(()=>location.reload(),1200);return}}catch(e){}location.reload()}
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();if(r.waiting)r.waiting.postMessage({type:'SKIP_WAITING'});setInterval(()=>r.update(),600000)}).catch(()=>{})}
 document.addEventListener('DOMContentLoaded',()=>{applyTheme();const e=document.getElementById('verl');if(e)e.textContent='إصدار التطبيق: '+VER});
