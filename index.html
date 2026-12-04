@@ -232,7 +232,8 @@ function pkey(i){return i.barcode?String(i.barcode):'n:'+(i.name||'')}
 const RANK={red:0,yel:1,grn:2};
 function worst(bs){let w='grn';for(const b of bs){const c=left(b.exp).c;if(RANK[c]<RANK[w])w=c}return w}
 function grp(arr){const m=new Map();for(const i of arr){const k=pkey(i);if(!m.has(k))m.set(k,[]);m.get(k).push(i)}const g=[...m.values()];g.forEach(v=>v.sort((x,y)=>x.exp<y.exp?-1:1));return g.sort((a,b)=>a[0].exp<b[0].exp?-1:1)}
-function summary(){const g=grp(items);let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});
+function hubSum(){try{const g=grp(items);let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});localStorage.setItem('stock_sum',JSON.stringify({total:g.length,batches:items.length,exp:a,soon:b,ok:c,at:Date.now()}))}catch(e){}}
+function summary(){hubSum();const g=grp(items);let a=0,b=0,c=0;g.forEach(x=>{const w=worst(x);w==='red'?a++:w==='yel'?b++:c++});
  $('sum').innerHTML=`أصناف مسجلة: <b>${g.length}</b> <span style="font-size:13px;color:var(--mut)">(${items.length} دفعة)</span><br><a href="#" onclick="go('red');return false" style="color:#d32f2f">منتهي/خطر</a> <b>${a}</b> • <a href="#" onclick="go('yel');return false" style="color:#b27c00">قريب</a> <b>${b}</b> • <a href="#" onclick="go('grn');return false" style="color:#2e7d32">سليم</a> <b>${c}</b>${riskBar()}`}
 function go(f){filt=f;$('q').value='';show('all')}
 function openExp(){clearEdit();['bc','nm'].forEach(i=>$(i).value='');lookup();show('exp')}
@@ -302,7 +303,7 @@ function uid(){return Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function persist(){iv++;fillCats();
  items.forEach(i=>{if(soon(i)&&!notifs.some(n=>n.itemId===i.id)&&!DIS.includes(i.id+'|'+i.exp))notifs.push({id:'n'+i.id,itemId:i.id,read:false,name:i.name||i.barcode,barcode:i.barcode,exp:i.exp,qty:i.qty,since:today()})});
  notifs.forEach(n=>{const i=items.find(x=>x.id===n.itemId);if(i){n.name=i.name||i.barcode;n.exp=i.exp;n.qty=i.qty}});
- store(K,items);store(N,notifs);store(D,dels);
+ store(K,items);store(N,notifs);store(D,dels);hubSum();
  const unr=notifs.filter(n=>!n.read).length;$('badge').textContent=unr;$('badge').classList.toggle('hide',!unr);store('stock_dis',DIS);if(!$('home').classList.contains('hide')){summary();urgent()}}
 function renderN(){$('nl').innerHTML=notifs.slice().sort((a,b)=>a.exp<b.exp?-1:1).map(n=>{const l=left(n.exp);return`<div class="card ${l.c}"${n.read?'':' style="background:#fffbe6;box-shadow:0 0 0 2px #f9a82566"'}>${n.read?'':'<span style="float:left;background:#d32f2f;color:#fff;border-radius:8px;padding:0 8px;font-size:12px">جديد</span>'}<b>${esc(n.name)}</b> • عدد ${esc(n.qty)}<br>${esc(n.barcode)}<br>ينتهي ${esc(n.exp)}<br><span class="t ${l.c}">${l.txt}</span><br><button class="m r" onclick="delN('${esc(n.id)}')">مسح الإشعار</button></div>`}).join('')||'<div class="card">مفيش إشعارات</div>'}
 function delN(id){const x=notifs.find(n=>n.id===id);if(x){DIS.push(x.itemId+'|'+x.exp);if(DIS.length>2000)DIS=DIS.slice(-1000)}notifs=notifs.filter(n=>n.id!==id);persist();renderN()}
